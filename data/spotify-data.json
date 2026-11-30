@@ -11,6 +11,19 @@
       "url": "https://open.spotify.com/artist/7pJtnZQLPJmqzVfdIz7eFF"
     },
     {
+      "name": "Manafest",
+      "image": "https://i.scdn.co/image/ab6761610000e5eba449bc360f32cbe77d6e236b",
+      "genres": [
+        "christian rock",
+        "christian hip hop",
+        "christian alternative rock",
+        "rap rock"
+      ],
+      "popularity": 48,
+      "uri": "spotify:artist:4uOFEWy9mIcvQbr03IbPcL",
+      "url": "https://open.spotify.com/artist/4uOFEWy9mIcvQbr03IbPcL"
+    },
+    {
       "name": "Die Heuwels Fantasties",
       "image": "https://i.scdn.co/image/ab6761610000e5eb8c23dc2c6245332f29331f32",
       "genres": [
@@ -21,26 +34,6 @@
       "url": "https://open.spotify.com/artist/0FrkoXLOCHCWfMXw10Apxb"
     },
     {
-      "name": "Kurt Darren",
-      "image": "https://i.scdn.co/image/ab6761610000e5eb08f9d4ab0417e503f61c5744",
-      "genres": [
-        "afrikaans pop"
-      ],
-      "popularity": 48,
-      "uri": "spotify:artist:3fFoaTI85WuaVkSMUxeYRd",
-      "url": "https://open.spotify.com/artist/3fFoaTI85WuaVkSMUxeYRd"
-    },
-    {
-      "name": "Our Last Night",
-      "image": "https://i.scdn.co/image/ab6761610000e5eb9d23c75528e428dd6e188666",
-      "genres": [
-        "post-hardcore"
-      ],
-      "popularity": 65,
-      "uri": "spotify:artist:00YTqRClk82aMchQQpYMd5",
-      "url": "https://open.spotify.com/artist/00YTqRClk82aMchQQpYMd5"
-    },
-    {
       "name": "Die Piesangskille",
       "image": "https://i.scdn.co/image/ab6761610000e5eb0f9f1c72174154cbc8733c70",
       "genres": [
@@ -49,6 +42,16 @@
       "popularity": 48,
       "uri": "spotify:artist:0ziQukaJM4x6Wgus61oFrS",
       "url": "https://open.spotify.com/artist/0ziQukaJM4x6Wgus61oFrS"
+    },
+    {
+      "name": "Kurt Darren",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb08f9d4ab0417e503f61c5744",
+      "genres": [
+        "afrikaans pop"
+      ],
+      "popularity": 49,
+      "uri": "spotify:artist:3fFoaTI85WuaVkSMUxeYRd",
+      "url": "https://open.spotify.com/artist/3fFoaTI85WuaVkSMUxeYRd"
     }
   ],
   "topTracks": [
@@ -58,7 +61,7 @@
       "album": "Nagmerries (Bye Bye Baby)",
       "albumImage": "https://i.scdn.co/image/ab67616d0000b27336e97243054943f312afb89e",
       "duration": "2:52",
-      "popularity": 40,
+      "popularity": 41,
       "uri": "spotify:track:4poZabWtPpWp5CL2r3rbxg",
       "url": "https://open.spotify.com/track/4poZabWtPpWp5CL2r3rbxg"
     },
@@ -93,6 +96,16 @@
       "url": "https://open.spotify.com/track/0Hw9aocqrEwTepprJrmE3q"
     },
     {
+      "name": "Promise Me - 09 | 26",
+      "artist": "Dead by April",
+      "album": "Promise Me (09 | 26)",
+      "albumImage": "https://i.scdn.co/image/ab67616d0000b2730b2f0ebdeaeee90854aae686",
+      "duration": "3:28",
+      "popularity": 35,
+      "uri": "spotify:track:4lmYbOkYADhQPBJVX2SoGU",
+      "url": "https://open.spotify.com/track/4lmYbOkYADhQPBJVX2SoGU"
+    },
+    {
       "name": "Toxic Lullabies",
       "artist": "Behold the Beloved",
       "album": "Harsh Realities",
@@ -108,7 +121,7 @@
       "album": "Covers Only, Vol. 2",
       "albumImage": "https://i.scdn.co/image/ab67616d0000b27383c41e0710ae43affeb7d4ef",
       "duration": "3:50",
-      "popularity": 50,
+      "popularity": 51,
       "uri": "spotify:track:3y9siycRHOKgWyWdqhudng",
       "url": "https://open.spotify.com/track/3y9siycRHOKgWyWdqhudng"
     },
@@ -123,16 +136,6 @@
       "url": "https://open.spotify.com/track/00VlRfyKemNbHe0wT43F76"
     },
     {
-      "name": "Riders On The Storm - Fredwreck Remix",
-      "artist": "Snoop Dogg, The Doors",
-      "album": "Riders On The Storm (Fredwreck Remix)",
-      "albumImage": "https://i.scdn.co/image/ab67616d0000b27347f58c2b7fe3bbd8d8671536",
-      "duration": "6:22",
-      "popularity": 70,
-      "uri": "spotify:track:0RcYEWXtbu4ehdv1tiBOi0",
-      "url": "https://open.spotify.com/track/0RcYEWXtbu4ehdv1tiBOi0"
-    },
-    {
       "name": "No Smoke",
       "artist": "Emerson Day",
       "album": "No Smoke",
@@ -143,15 +146,15 @@
       "url": "https://open.spotify.com/track/0iSgWnJlkOTMLrascid8pc"
     },
     {
-      "name": "Holy God",
-      "artist": "Cory Asbury",
-      "album": "Outsing The Angels",
-      "albumImage": "https://i.scdn.co/image/ab67616d0000b273afea08b8d947cf2d49f15383",
-      "duration": "4:30",
-      "popularity": 47,
-      "uri": "spotify:track:0pVZxVh5NFfLvisAvP3F1h",
-      "url": "https://open.spotify.com/track/0pVZxVh5NFfLvisAvP3F1h"
+      "name": "Pyro",
+      "artist": "Tasché, Richard Onraet",
+      "album": "Acoustic Sessions",
+      "albumImage": "https://i.scdn.co/image/ab67616d0000b2739f5c0b1bc26f61a02179b4ea",
+      "duration": "3:57",
+      "popularity": 16,
+      "uri": "spotify:track:0rhKwKECyPBsRZLAp9HToC",
+      "url": "https://open.spotify.com/track/0rhKwKECyPBsRZLAp9HToC"
     }
   ],
-  "lastUpdated": "2026-11-25T15:28:45.041Z"
+  "lastUpdated": "2026-11-30T07:00:15.187Z"
 }

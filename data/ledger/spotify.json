@@ -1,11 +1,15 @@
 {
-  "entries": 1,
+  "entries": 2,
   "reign": {
     "artist": "Francois van Coke",
     "since": "2026-11-25T15:28:45.206Z"
   },
-  "longestReign": null,
+  "longestReign": {
+    "artist": "Francois van Coke",
+    "since": "2026-11-25T15:28:45.206Z",
+    "days": 4
+  },
   "lastAtTop": {
-    "Francois van Coke": "2026-11-25T15:28:45.206Z"
+    "Francois van Coke": "2026-11-30T07:00:16.037Z"
   }
 }
