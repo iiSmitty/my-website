@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { describeChange, formatDuration, processArtists, processTracks } = require('../spotify-data-fetcher.js');
+const { NoRetryError, describeChange, formatDuration, isRefusal, processArtists, processTracks, spotifyJson } = require('../spotify-data-fetcher.js');
 
 function data(artists, tracks) {
     return {
@@ -60,4 +60,58 @@ test('Spotify items are shaped the way the Spotify window expects', () => {
 test('durations are minutes and zero-padded seconds', () => {
     assert.equal(formatDuration(65000), '1:05');
     assert.equal(formatDuration(600000), '10:00');
+});
+
+// --- Retrying ---------------------------------------------------------------------------
+
+const TOKEN_URL = 'https://accounts.spotify.com/api/token';
+const API_URL = 'https://api.spotify.com/v1/me/top/artists';
+
+test('a revoked refresh token or bad client is not worth retrying', () => {
+    assert.equal(isRefusal(TOKEN_URL, 400), true);
+    assert.equal(isRefusal(TOKEN_URL, 401), true);
+});
+
+test('a token without the scope is not worth retrying', () => {
+    assert.equal(isRefusal(API_URL, 401), true);
+    assert.equal(isRefusal(API_URL, 403), true);
+});
+
+test('rate limits and server errors are worth retrying', () => {
+    for (const status of [429, 500, 502, 503, 504]) {
+        assert.equal(isRefusal(TOKEN_URL, status), false, `token ${status}`);
+        assert.equal(isRefusal(API_URL, status), false, `api ${status}`);
+    }
+});
+
+async function withResponse(status, body, run) {
+    const realFetch = global.fetch;
+    global.fetch = async () => new Response(body, { status });
+    try {
+        return await run();
+    } finally {
+        global.fetch = realFetch;
+    }
+}
+
+test('a 503 from the API throws a plain error, so the workflow retries it', async () => {
+    await withResponse(503, 'Turnstile Unavailable', async () => {
+        await assert.rejects(spotifyJson(API_URL, {}), error => {
+            assert.ok(!(error instanceof NoRetryError));
+            assert.match(error.message, /HTTP 503 Turnstile Unavailable/);
+            return true;
+        });
+    });
+});
+
+test('a refused refresh token throws a NoRetryError', async () => {
+    await withResponse(400, '{"error":"invalid_grant"}', async () => {
+        await assert.rejects(spotifyJson(TOKEN_URL, {}), NoRetryError);
+    });
+});
+
+test('a good response is parsed', async () => {
+    await withResponse(200, '{"items":[]}', async () => {
+        assert.deepEqual(await spotifyJson(API_URL, {}), { items: [] });
+    });
 });

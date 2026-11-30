@@ -27,9 +27,17 @@ jobs:
           node-version: '24'
 
       # No dependencies to install: the script only uses Node's built-in fetch
-      - name: Fetch Spotify data
+      - name: Fetch Spotify data (with retry)
         id: fetch
-        run: node .github/scripts/spotify-data-fetcher.js
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 2
+          max_attempts: 3
+          retry_wait_seconds: 30
+          # Only retry exit code 1. The fetcher exits 2 when the credentials are
+          # missing or Spotify refuses them, which trying again won't fix.
+          retry_on_exit_code: 1
+          command: node .github/scripts/spotify-data-fetcher.js
         env:
           SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
           SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}

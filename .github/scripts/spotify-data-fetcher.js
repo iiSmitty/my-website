@@ -23,11 +23,30 @@ const REQUEST_TIMEOUT_MS = 15000;
 
 // --- Spotify --------------------------------------------------------------------------
 
+/**
+ * A failure that retrying won't fix, such as missing credentials or a
+ * refresh token Spotify no longer accepts. The workflow only retries other
+ * failures: a 5xx, a 429, a timeout or a dropped connection.
+ */
+class NoRetryError extends Error {}
+const NO_RETRY_EXIT_CODE = 2;
+
+/**
+ * Whether Spotify refused us outright. 400 and 401 from the token endpoint
+ * mean a revoked refresh token or a bad client; 401 and 403 from the API mean
+ * a token without the user-top-read scope. A 429 or a 5xx is worth retrying.
+ */
+function isRefusal(url, status) {
+    if (url === TOKEN_ENDPOINT) return status === 400 || status === 401;
+    return status === 401 || status === 403;
+}
+
 async function spotifyJson(url, options) {
     const response = await fetch(url, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const text = await response.text();
     if (!response.ok) {
-        throw new Error(`${url}: HTTP ${response.status} ${text.slice(0, 200)}`);
+        const detail = `${url}: HTTP ${response.status} ${text.replace(/\s+/g, ' ').slice(0, 200)}`;
+        throw isRefusal(url, response.status) ? new NoRetryError(`Spotify refused, not retrying: ${detail}`) : new Error(detail);
     }
     return JSON.parse(text);
 }
@@ -139,7 +158,7 @@ async function main() {
     };
     if (!credentials.clientId || !credentials.clientSecret || !credentials.refreshToken) {
         console.error('Missing required environment variables: SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, SPOTIFY_REFRESH_TOKEN');
-        process.exit(1);
+        process.exit(NO_RETRY_EXIT_CODE);
     }
 
     const accessToken = await getAccessToken(credentials);
@@ -166,8 +185,8 @@ async function main() {
 if (require.main === module) {
     main().catch(error => {
         console.error(error.message);
-        process.exit(1);
+        process.exit(error instanceof NoRetryError ? NO_RETRY_EXIT_CODE : 1);
     });
 }
 
-module.exports = { describeChange, formatDuration, processArtists, processTracks };
+module.exports = { NoRetryError, describeChange, formatDuration, isRefusal, processArtists, processTracks, spotifyJson };
