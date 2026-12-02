@@ -171,20 +171,83 @@ test.describe('desktop', () => {
 
     test.describe('In Memoriam.txt', () => {
         const note = (page) => page.getByRole('dialog', { name: 'In Memoriam.txt - Notepad' });
+        const text = (page) => note(page).getByRole('document', { name: 'In Memoriam.txt' });
+        const LAST_LINE = 'after his Alfred. Rest well, sir.';
 
-        test('opens in Notepad, read-only, and Escape closes it', async ({ page }) => {
+        // The whole note, written in full
+        async function expectWritten(page) {
+            await expect(text(page)).toContainText('Sir Michael Caine');
+            await expect(text(page)).toContainText('14 March 1933 - 1 December 2026');
+            await expect(text(page)).toContainText(/ALFRED +Why do we fall, sir\?\s+So that we can learn to pick ourselves up\./);
+            await expect(text(page)).toContainText(/BRUCE +You still haven't given up on me\?/);
+            await expect(text(page)).toContainText(/ALFRED +Never\./);
+            await expect(text(page)).toHaveText(new RegExp(`${LAST_LINE.replace(/\./g, '\\.')}$`));
+            await expect(text(page)).not.toHaveAttribute('aria-busy');
+        }
+
+        test.beforeEach(async ({ page }) => {
+            // A fake clock, so the typing can be skipped through
+            await page.clock.install();
             await boot(page);
+        });
+
+        test('the first time, the bat-signal comes on and the note types itself', async ({ page }) => {
             await openFromDesktop(page, 'In Memoriam.txt');
             await expect(note(page)).toBeVisible();
+            await expect(text(page)).toBeFocused();
+            await expect(text(page)).toHaveAttribute('aria-busy', 'true');
+            await expect(text(page)).not.toContainText('Rest well');
 
-            const text = note(page).getByRole('textbox', { name: 'In Memoriam.txt' });
-            await expect(text).toBeFocused();
-            await expect(text).not.toBeEditable();
-            await expect(text).toHaveValue(/^Sir Michael Caine\n14 March 1933 - 1 December 2026\n/);
-            await expect(text).toHaveValue(/Why do we fall, sir\?/);
+            // A few seconds in, it's still typing
+            await page.clock.runFor(3000);
+            await expect(text(page)).toContainText('Sir Michael Caine');
+            await expect(text(page)).not.toContainText(LAST_LINE);
+
+            await page.clock.runFor(30000);
+            await expectWritten(page);
+        });
+
+        test('the bat-signal is described to screen readers, not read out', async ({ page }) => {
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await page.clock.runFor(30000);
+            await expect(text(page).getByRole('img', { name: 'A bat-signal, drawn in text' })).toBeVisible();
+        });
+
+        test('a click or a key shows the rest at once, and Escape closes it', async ({ page }) => {
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await page.clock.runFor(1000);
+            await text(page).click();
+            await expectWritten(page);
 
             await page.keyboard.press('Escape');
             await expect(note(page)).toBeHidden();
+
+            // Opened again, it's already written
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await expectWritten(page);
+        });
+
+        test('a key does it too', async ({ page }) => {
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await page.clock.runFor(1000);
+            await page.keyboard.press('Space');
+            await expectWritten(page);
+        });
+
+        test('closed halfway, it is written in full when opened again', async ({ page }) => {
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await page.clock.runFor(1000);
+            await note(page).getByRole('button', { name: 'Close' }).click();
+            await expect(note(page)).toBeHidden();
+
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await expectWritten(page);
+        });
+
+        test('with reduced motion it is simply there', async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await expectWritten(page);
         });
     });
 
