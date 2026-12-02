@@ -191,7 +191,7 @@ test.describe('desktop', () => {
             await boot(page);
         });
 
-        test('the first time, the bat-signal comes on and the note types itself', async ({ page }) => {
+        test('the first time, the bat emblem comes on and the note types itself', async ({ page }) => {
             await openFromDesktop(page, 'In Memoriam.txt');
             await expect(note(page)).toBeVisible();
             await expect(text(page)).toBeFocused();
@@ -207,10 +207,10 @@ test.describe('desktop', () => {
             await expectWritten(page);
         });
 
-        test('the bat-signal is described to screen readers, not read out', async ({ page }) => {
+        test('the bat emblem is described to screen readers, with its artist', async ({ page }) => {
             await openFromDesktop(page, 'In Memoriam.txt');
             await page.clock.runFor(30000);
-            await expect(text(page).getByRole('img', { name: 'A bat-signal, drawn in text' })).toBeVisible();
+            await expect(text(page).getByRole('img', { name: 'The bat emblem, drawn in text by Zach Bolinger' })).toBeVisible();
         });
 
         test('a click or a key shows the rest at once, and Escape closes it', async ({ page }) => {

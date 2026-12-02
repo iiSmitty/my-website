@@ -2,7 +2,7 @@
 // Alfred. The butler who commits to this repo (waynemanor-butler) is named
 // after his Alfred.
 //
-// The first time it's opened, the bat-signal comes on a line at a time and
+// The first time it's opened, the bat emblem comes on a line at a time and
 // the note types itself, then the caret blinks after the last line. A click
 // or a key finishes it at once, and with reduced motion it's simply there.
 // Opened again, it's already written.
@@ -10,26 +10,31 @@
 // Opened by double-clicking it on the desktop (desktop.js). Like the Recycle
 // Bin, nothing is built until it's first opened.
 
-// Drawn for this note: a bat in a searchlight's oval, not any film's logo
-const IN_MEMORIAM_SIGNAL = String.raw`
-                      _.-''''''''''''''''-._
-              _.-'''''                      '''''-._
-          _.-'                                      '-._
-      _.-'                                              '-._
-    .'  #.                                              .#  '.
-  .'    ###.                   #  #                   .###    '.
- /      #####..               ##..##               ..#####      \
-/       #########..           ######           ..#########       \
-|       ###""##############...######...##############""###       |
-\       #"   "######################################"   "#       /
- \      "     "##"   "######################"   "##"     "      /
-  '.           ""     ####" "########" "####     ""           .'
-    '.                 ##     ######     ##                 .'
-      '-._                    ######                    _.-'
-          '-._                ""##""                _.-'
-              '-._____                      _____.-'
-                      '-.________________.-'
+// The bat emblem is Zach Bolinger's, from the ASCII Art Archive
+// (asciiart.eu/comics/batman). Keep his name on it: the archive asks that
+// artists' names and initials stay with their work.
+const IN_MEMORIAM_ART = String.raw`
+           _                         _
+       _==/          i     i          \==
+     /XX/            |\___/|            \XX\
+   /XXXX\            |XXXXX|            /XXXX\
+  |XXXXXX\_         _XXXXXXX_         _/XXXXXX|
+ XXXXXXXXXXXxxxxxxxXXXXXXXXXXXxxxxxxxXXXXXXXXXXX
+|XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX|
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+|XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX|
+ XXXXXX/^^^^"\XXXXXXXXXXXXXXXXXXXXX/^^^^^\XXXXXX
+  |XXX|       \XXX/^^\XXXXX/^^\XXX/       |XXX|
+    \XX\       \X/    \XXX/    \X/       /XX/
+       "\       "      \X/      "       /"
+Zach Bolinger           !
 `.slice(1, -1);
+
+// Centred over the note
+const IN_MEMORIAM_ART_INDENT = 8;
+const IN_MEMORIAM_SIGNAL = IN_MEMORIAM_ART.split('\n')
+    .map(line => ' '.repeat(IN_MEMORIAM_ART_INDENT) + line)
+    .join('\n');
 
 // The note, in the order it's written. Each part is either shown a line at a
 // time (lineMs) or typed a character at a time (charMs), after a pause. When
@@ -49,7 +54,7 @@ const IN_MEMORIAM_PARTS = [
     { text: '       after his Alfred. Rest well, sir.', lineMs: 300 }
 ];
 
-const IN_MEMORIAM_SIGNAL_LABEL = 'A bat-signal, drawn in text';
+const IN_MEMORIAM_SIGNAL_LABEL = 'The bat emblem, drawn in text by Zach Bolinger';
 
 let inMemoriamReturnFocus = null;
 // The typing in progress, if any: { timer, finish }

@@ -11,7 +11,7 @@
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    width: 576px;
+    width: 520px;
     max-width: calc(100vw - 16px);
     max-height: calc(100vh - 16px);
     max-height: calc(100dvh - 16px);
@@ -57,12 +57,12 @@
     height: auto;
 }
 
-/* Notepad's page: 34 lines of 66 characters, the bat-signal and the note.
+/* Notepad's page: 31 lines of up to 58 characters, the bat emblem and the note.
    On a shorter screen the window stops at the viewport and the page scrolls. */
 .in-memoriam-page {
     flex: 1 1 auto;
     box-sizing: content-box;
-    height: calc(34 * 1.35em);
+    height: calc(31 * 1.35em);
     min-height: 0;
     margin: 0;
     padding: 4px 6px;
