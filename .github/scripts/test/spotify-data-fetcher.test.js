@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { NoRetryError, describeChange, formatDuration, isRefusal, processArtists, processTracks, spotifyJson } = require('../spotify-data-fetcher.js');
+const { NoRetryError, REMARKS, describeChange, formatDuration, isRefusal, processArtists, processTracks, spotifyJson } = require('../spotify-data-fetcher.js');
+const { assertSays } = require('./alfred-says.js');
 
 function data(artists, tracks) {
     return {
@@ -12,23 +13,27 @@ function data(artists, tracks) {
 test('a new top artist is named, with the one it replaced', () => {
     const before = data(['Ramones'], [['Exile', 'Francois van Coke']]);
     const after = data(['Francois van Coke'], [['Exile', 'Francois van Coke']]);
-    assert.equal(describeChange(before, after), '🎧 Francois van Coke has taken the top spot from Ramones. Noted, sir.');
+    assertSays(describeChange(before, after), '🎧', 'Francois van Coke has taken the top spot from Ramones', REMARKS.newTop, { oldArtist: 'Ramones' });
 });
 
 test('a new top track is named when the top artist holds', () => {
     const before = data(['Ramones'], [['Exile', 'Francois van Coke']]);
     const after = data(['Ramones'], [['Pyro', 'Kings of Leon']]);
-    assert.equal(describeChange(before, after), '🎧 New favourite: Pyro by Kings of Leon. On repeat, I gather.');
+    assertSays(describeChange(before, after), '🎧', 'New favourite: Pyro by Kings of Leon', REMARKS.newTrack);
 });
 
 test('an unchanged top gets a quieter line', () => {
     const same = data(['Ramones'], [['Exile', 'Francois van Coke']]);
-    assert.equal(describeChange(same, same), '🎧 Ramones still tops the charts. Another week of the same records, sir.');
+    assertSays(describeChange(same, same), '🎧', 'Ramones still tops the charts', REMARKS.same);
+    // A new run gets a new seed, so a steady chart doesn't repeat itself every week
+    const lines = new Set(['01', '08', '15', '22', '29'].map(day =>
+        describeChange(same, { ...same, lastUpdated: `2026-11-${day}T08:00:00.000Z` })));
+    assert.ok(lines.size > 1);
 });
 
 test('a first run, or an empty month, still gets a message', () => {
-    assert.equal(describeChange(null, data(['Ramones'], [])), '🎧 The Spotify records are filed, sir.');
-    assert.equal(describeChange(data(['Ramones'], []), data([], [])), '🎧 Nothing on the gramophone this month, sir. The records are filed regardless.');
+    assertSays(describeChange(null, data(['Ramones'], [])), '🎧', 'The Spotify records are filed', REMARKS.filed);
+    assertSays(describeChange(data(['Ramones'], []), data([], [])), '🎧', 'Nothing on the gramophone this month', REMARKS.silent);
 });
 
 test('names from Spotify cannot break the message onto two lines', () => {

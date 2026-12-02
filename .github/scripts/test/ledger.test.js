@@ -75,7 +75,12 @@ test('the ledger passed in is left alone', () => {
 
 test('a missing or partial ledger starts from empty', () => {
     const { ledger } = record('watching', { ledger: { entries: 4 }, before: null, after: {}, now: Date.now(), subject: 'x' });
-    assert.deepEqual(ledger, { ...emptyLedger('watching'), entries: 5 });
+    assert.deepEqual(ledger, { ...emptyLedger('watching'), entries: 5, lastSubject: 'x' });
+});
+
+test('the ledger remembers the subject, so the next one can avoid repeating it', () => {
+    const { ledger } = record('coffee', { ledger: null, before: null, after: {}, now: Date.now(), subject: '☕ Card\nstamped, 2/10. Noted.' });
+    assert.equal(ledger.lastSubject, '☕ Card stamped, 2/10. Noted.');
 });
 
 // --- coffee ---

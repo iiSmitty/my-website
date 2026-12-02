@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { collectWatching, countWatchedEpisodes, describeChange, latestDistinctMovies, mergeDeep, pickShows } = require('../watching-fetcher.js');
+const { REMARKS, collectWatching, countWatchedEpisodes, describeChange, latestDistinctMovies, mergeDeep, pickShows } = require('../watching-fetcher.js');
+const { assertSays } = require('./alfred-says.js');
 
 // Shapes match what Trakt actually returns for andrez-smit (October 2026)
 
@@ -204,28 +205,42 @@ test('nothing changed means no commit', () => {
 
 test('describes what changed, in character', () => {
     const house = (number) => ({ traktId: 1399, title: 'House', episode: { season: 2, number }, lastWatchedAt: `day ${number}` });
-    const severance = { traktId: 7, title: 'Severance', lastWatchedAt: 'a' };
-    const reacher = { traktId: 2400, title: 'Reacher' };
-    const dune = { traktId: 500, title: 'Dune: Part Two', watchedAt: 'a' };
+    const severance = { traktId: 7, title: 'Severance', lastWatchedAt: 'a', aired: 19 };
+    const reacher = { traktId: 2400, title: 'Reacher', episodes: 24 };
+    const dune = { traktId: 500, title: 'Dune: Part Two', watchedAt: 'a', runtime: 166 };
 
-    assert.equal(describeChange({ inProgress: [house(9)] }, { inProgress: [house(10)] }),
-        '📼 House S2E10 watched. Just one more, I presume?');
-    assert.equal(describeChange({ inProgress: [house(9)] }, { inProgress: [severance, house(9)] }),
-        '📼 Now showing: Severance. A new series, sir? I shall fetch the popcorn.');
+    assertSays(describeChange({ inProgress: [house(9)] }, { inProgress: [house(10)] }),
+        '📼', 'House S2E10 watched', REMARKS.watched);
+    assertSays(describeChange({ inProgress: [house(9)] }, { inProgress: [severance, house(9)] }),
+        '📼', 'Now showing: Severance', REMARKS.started, { aired: 19, onTheGo: 2 });
     // Going back to a show I'd paused: it moves to the top
-    assert.equal(describeChange({ inProgress: [severance, house(9)] }, { inProgress: [house(10), severance] }),
-        '📼 House S2E10 watched. Just one more, I presume?');
-    assert.equal(describeChange({ inProgress: [reacher] }, { previous: reacher }),
-        '📼 Reacher finished. Filed under read-only, sir.');
-    assert.equal(describeChange({}, { movies: [dune] }),
-        '🎬 Dune: Part Two watched. I trust the popcorn held up, sir.');
-    assert.equal(describeChange({ movies: [dune] }, { movies: [{ ...dune, watchedAt: 'b' }] }),
-        '🎬 Dune: Part Two watched. I trust the popcorn held up, sir.');
-    assert.equal(describeChange({}, { inProgress: [{ traktId: 1, title: 'Line\nbreak' }] }),
-        '📼 Now showing: Line break. A new series, sir? I shall fetch the popcorn.');
+    assertSays(describeChange({ inProgress: [severance, house(9)] }, { inProgress: [house(10), severance] }),
+        '📼', 'House S2E10 watched', REMARKS.watched);
+    assertSays(describeChange({ inProgress: [reacher] }, { previous: reacher }),
+        '📼', 'Reacher finished', REMARKS.finished, { total: 24 });
+    assertSays(describeChange({}, { movies: [dune] }),
+        '🎬', 'Dune: Part Two watched', REMARKS.movie, { runtime: 166 });
+    assertSays(describeChange({ movies: [dune] }, { movies: [{ ...dune, watchedAt: 'b' }] }),
+        '🎬', 'Dune: Part Two watched again', REMARKS.rewatched);
+    assert.match(describeChange({}, { inProgress: [{ traktId: 1, title: 'Line\nbreak' }] }), /^📼 Now showing: Line break\. [^\n]+$/);
     // A show I gave up on drops off with nothing new watched
-    assert.equal(describeChange({ inProgress: [severance, house(9)] }, { inProgress: [severance] }),
-        '📼 The Videos folder has been tidied, sir.');
+    assertSays(describeChange({ inProgress: [severance, house(9)] }, { inProgress: [severance] }),
+        '📼', 'The Videos folder has been tidied', REMARKS.tidied);
+});
+
+test('the remark fits where the show has got to', () => {
+    const show = (season, number, watched, lastWatchedAt, aired = 100) =>
+        ({ traktId: 1399, title: 'House', episode: { season, number }, watched, aired, lastWatchedAt });
+    const said = (before, after) => describeChange({ inProgress: [before] }, { inProgress: [after] });
+
+    assertSays(said(show(3, 17, 61, 'a'), show(3, 21, 65, 'b')), '📼', 'House S3E21 watched', REMARKS.binge, { episodes: 4 });
+    assertSays(said(show(3, 22, 66, 'a'), show(4, 1, 67, 'b')), '📼', 'House S4E01 watched', REMARKS.newSeason, { season: 4 });
+    assertSays(said(show(3, 22, 49, 'a'), show(3, 23, 50, 'b')), '📼', 'House S3E23 watched', REMARKS.halfway);
+    assertSays(said(show(8, 20, 97, 'a'), show(8, 21, 98, 'b')), '📼', 'House S8E21 watched', REMARKS.nearlyDone, { left: 2 });
+    assertSays(said(show(8, 21, 98, 'a'), show(8, 22, 99, 'b')), '📼', 'House S8E22 watched', REMARKS.nearlyDone, { left: 1 });
+    // Without episode counts (older data) it falls back to the everyday remarks
+    const bare = (number, lastWatchedAt) => ({ traktId: 1399, title: 'House', episode: { season: 3, number }, lastWatchedAt });
+    assertSays(said(bare(1, 'a'), bare(2, 'b')), '📼', 'House S3E02 watched', REMARKS.watched);
 });
 
 function viewing(traktId, title, watchedAt) {
@@ -264,6 +279,5 @@ test('reuses each stored movie poster by TMDB ID', async () => {
 test('the commit message names the newest movie', () => {
     const heat = { traktId: 2, title: 'Heat', watchedAt: 'b' };
     const alien = { traktId: 1, title: 'Alien', watchedAt: 'a' };
-    assert.equal(describeChange({ movies: [alien] }, { movies: [heat, alien] }),
-        '🎬 Heat watched. I trust the popcorn held up, sir.');
+    assertSays(describeChange({ movies: [alien] }, { movies: [heat, alien] }), '🎬', 'Heat watched', REMARKS.movie);
 });

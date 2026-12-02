@@ -351,6 +351,8 @@ const RECORDERS = { coffee: recordCoffee, watching: recordWatching, sponsors: re
 function record(source, { ledger, before, after, now, subject, context = {} }) {
     const next = normalise(source, ledger);
     next.entries += 1;
+    // So the next subject doesn't repeat this one's remark (alfred-voice.js)
+    next.lastSubject = oneLine(subject);
     const entry = next.entries + (context.entriesElsewhere || 0);
 
     const { remarks, trailers, resumed } = RECORDERS[source](next, before || null, after || null, now, context);

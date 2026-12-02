@@ -12,6 +12,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { lastSaid, subject } = require('./alfred-voice.js');
 
 const DATA_PATH = path.join(__dirname, '..', '..', 'data', 'spotify-data.json');
 const TOKEN_ENDPOINT = 'https://accounts.spotify.com/api/token';
@@ -114,30 +115,83 @@ function topName(list) {
     return Array.isArray(list) && list[0] && typeof list[0].name === 'string' ? list[0].name : null;
 }
 
+// Alfred's remarks (alfred-voice.js picks one)
+const REMARKS = {
+    silent: {
+        lines: [
+            'The records are filed regardless, sir.',
+            'A quiet house, sir. I rather enjoyed it.'
+        ]
+    },
+    newTop: {
+        lines: [
+            'Noted, sir.',
+            'A changing of the guard, sir.',
+            ({ oldArtist }) => `I shall move ${oldArtist} to a lower shelf.`,
+            'The house will adjust, sir.'
+        ],
+        nods: [
+            ({ oldArtist }) => `${oldArtist} lived long enough to see someone else on top, sir.`
+        ]
+    },
+    newTrack: {
+        lines: [
+            'On repeat, I gather.',
+            'I can hear it from the pantry, sir.',
+            'I have learnt the chorus, sir. Not by choice.',
+            'Played rather often, sir.'
+        ],
+        nods: [
+            'Why do we play it again, sir? So we can learn the second verse.'
+        ]
+    },
+    same: {
+        lines: [
+            'Another week of the same records, sir.',
+            'The needle has worn a groove, sir.',
+            'I have stopped putting the record away.',
+            'Consistency, sir. I admire it, mostly.'
+        ],
+        nods: [
+            'It is not who you are underneath, sir. It is what you play on repeat.'
+        ]
+    },
+    filed: {
+        lines: [
+            'All in order, sir.',
+            'Nothing further to report, sir.'
+        ]
+    }
+};
+
 /**
- * An in-character commit message for what changed at the top. Alfred commits
+ * An in-character commit message for what changed at the top. `lastSaid` is
+ * Alfred's last subject for it (his ledger keeps it), so he doesn't repeat a
+ * remark. Alfred commits
  * the coffee and watching data too (generate-commit-message.js, watching-fetcher.js).
  */
-function describeChange(before, after) {
+function describeChange(before, after, lastSaid = '') {
     const oldArtist = topName(before && before.topArtists);
     const newArtist = topName(after.topArtists);
     const oldTrack = topName(before && before.topTracks);
     const newTrack = topName(after.topTracks);
+    // A new seed every run (lastUpdated moves), so a steady chart doesn't get
+    // the same line each week. `lastSaid` is last week's subject, from the ledger.
+    const choice = { seed: `spotify:${newArtist}:${newTrack}:${after.lastUpdated || ''}`, lastSaid };
 
-    let message;
     if (!newArtist && !newTrack) {
-        message = '🎧 Nothing on the gramophone this month, sir. The records are filed regardless.';
-    } else if (newArtist && oldArtist && newArtist !== oldArtist) {
-        message = `🎧 ${newArtist} has taken the top spot from ${oldArtist}. Noted, sir.`;
-    } else if (newTrack && oldTrack && newTrack !== oldTrack) {
-        message = `🎧 New favourite: ${newTrack} by ${after.topTracks[0].artist}. On repeat, I gather.`;
-    } else if (newArtist && oldArtist) {
-        message = `🎧 ${newArtist} still tops the charts. Another week of the same records, sir.`;
-    } else {
-        message = '🎧 The Spotify records are filed, sir.';
+        return subject('🎧', 'Nothing on the gramophone this month', { ...choice, pool: REMARKS.silent });
     }
-    // Names come from Spotify; keep the message to one line
-    return message.replace(/[\r\n]+/g, ' ');
+    if (newArtist && oldArtist && newArtist !== oldArtist) {
+        return subject('🎧', `${newArtist} has taken the top spot from ${oldArtist}`, { ...choice, pool: REMARKS.newTop, context: { oldArtist } });
+    }
+    if (newTrack && oldTrack && newTrack !== oldTrack) {
+        return subject('🎧', `New favourite: ${newTrack} by ${after.topTracks[0].artist}`, { ...choice, pool: REMARKS.newTrack });
+    }
+    if (newArtist && oldArtist) {
+        return subject('🎧', `${newArtist} still tops the charts`, { ...choice, pool: REMARKS.same });
+    }
+    return subject('🎧', 'The Spotify records are filed', { ...choice, pool: REMARKS.filed });
 }
 
 // --- Main -----------------------------------------------------------------------------
@@ -172,7 +226,7 @@ async function main() {
         topTracks: processTracks(tracks),
         lastUpdated: new Date().toISOString()
     };
-    const message = describeChange(readStored(), next);
+    const message = describeChange(readStored(), next, lastSaid('spotify'));
 
     fs.writeFileSync(DATA_PATH, JSON.stringify(next, null, 2) + '\n');
     console.log(`Saved ${next.topArtists.length} artists and ${next.topTracks.length} tracks`);
@@ -189,4 +243,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { NoRetryError, describeChange, formatDuration, isRefusal, processArtists, processTracks, spotifyJson };
+module.exports = { NoRetryError, REMARKS, describeChange, formatDuration, isRefusal, processArtists, processTracks, spotifyJson };

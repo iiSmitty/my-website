@@ -20,6 +20,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { lastSaid, subject } = require('./alfred-voice.js');
 
 const TRAKT_USER = 'andrez-smit';
 const TRAKT_API = 'https://api.trakt.tv';
@@ -259,38 +260,174 @@ function episodeCode(episode) {
     return episode ? ` S${episode.season}E${String(episode.number).padStart(2, '0')}` : '';
 }
 
+// --- Alfred's remarks (alfred-voice.js picks one) ---------------------------------
+
+const REMARKS = {
+    finished: {
+        lines: [
+            'Filed under read-only, sir.',
+            'I have moved it to the archive.',
+            'A clean finish, sir. The shelf awaits a successor.',
+            ({ total }) => total ? `All ${total} episodes, sir. I have dusted the shelf.` : 'I have dusted the shelf, sir.',
+            'Concluded. I shan\'t ask what comes next, sir. I suspect you know.'
+        ],
+        nods: [
+            'I had hoped to see you at a café in Florence, sir. The sofa will do.'
+        ]
+    },
+    movie: {
+        lines: [
+            'I trust the popcorn held up, sir.',
+            'I have put the cushions back.',
+            'A single sitting, sir. Very disciplined.',
+            ({ runtime }) => runtime ? `${runtime} minutes, sir. I kept the kettle warm.` : 'I kept the kettle warm, sir.'
+        ],
+        nods: [
+            'Some men just want to watch the world burn, sir. Others, films.'
+        ]
+    },
+    rewatched: {
+        lines: [
+            'I shan\'t say a word, sir.',
+            'Some things bear repeating, I gather.',
+            'Back to a familiar cave, sir.'
+        ],
+        nods: [
+            'Why do we watch it again, sir? So we can catch what we missed.'
+        ]
+    },
+    started: {
+        lines: [
+            'A new series, sir? I shall fetch the popcorn.',
+            'I have made room on the shelf.',
+            ({ aired }) => aired ? `${aired} episodes so far, sir. I shall clear the diary.` : 'I shall clear the diary, sir.',
+            ({ onTheGo }) => onTheGo > 1 ? `That makes ${onTheGo} on the go, sir. I am keeping a list.` : 'Just the one on the go, sir. How orderly.'
+        ],
+        nods: [
+            'Why do we start new series, sir? So we can learn to finish them.'
+        ]
+    },
+    // Watching more of a show: what he says depends on where it has got to
+    nearlyDone: {
+        lines: [
+            ({ left }) => `${left === 1 ? 'One' : 'Two'} left, sir. I shall have the archive ready.`,
+            ({ left }) => `${left === 1 ? 'The last one' : 'Two'} to go. I shan't make plans for the evening.`
+        ]
+    },
+    halfway: {
+        lines: [
+            'Halfway, sir. I shan\'t say which half was better.',
+            'The halfway mark, sir. I have noted it.'
+        ]
+    },
+    newSeason: {
+        lines: [
+            ({ season }) => `Into season ${season}, sir. I have restocked the biscuits.`,
+            ({ season }) => `Season ${season} begins. The story goes on, I gather.`
+        ],
+        nods: [
+            ({ season }) => `You either die a hero, sir, or live long enough to see season ${season}.`
+        ]
+    },
+    binge: {
+        lines: [
+            ({ episodes }) => `${episodes} episodes since my last report. Just one more, I presume?`,
+            ({ episodes }) => `${episodes} in a row, sir. I have stopped counting the "just one more"s.`,
+            ({ episodes }) => `${episodes} episodes. I took the liberty of bringing a blanket.`
+        ],
+        nods: [
+            'It is not who you are underneath, sir. It is what you binge.'
+        ]
+    },
+    watched: {
+        lines: [
+            'Just one more, I presume?',
+            'I shall keep the kettle on.',
+            'I have marked the page, sir.',
+            'Progress, sir. Steady progress.',
+            'The story continues, I gather.'
+        ],
+        nods: [
+            'Why do we watch one more, sir? So we can learn to watch another.',
+            'Endure, sir. The next episode will not watch itself.'
+        ]
+    },
+    tidied: {
+        lines: [
+            'I shan\'t pry, sir.',
+            'Some things are best left on the shelf.'
+        ],
+        nods: [
+            'Not the show the evening deserved, sir, I take it.'
+        ]
+    }
+};
+
+// Where a show has got to since last time, to pick the remarks to match
+function showProgress(before, after) {
+    const count = show => Number.isFinite(show.watched) ? show.watched : null;
+    const episodes = count(after) !== null && count(before) !== null ? count(after) - count(before) : null;
+    const left = count(after) !== null && Number.isFinite(after.aired) ? after.aired - count(after) : null;
+    const season = after.episode && after.episode.season;
+    const newSeason = !!(season && before.episode && season > before.episode.season);
+    const halfway = !!(left !== null && episodes > 0 && count(after) * 2 >= after.aired && count(before) * 2 < after.aired);
+
+    if (left === 1 || left === 2) return ['nearlyDone', { left }];
+    if (episodes >= 3) return ['binge', { episodes }];
+    if (newSeason) return ['newSeason', { season }];
+    if (halfway) return ['halfway', {}];
+    return ['watched', {}];
+}
+
 /**
  * An in-character commit message for what changed, or null when nothing did.
- * Alfred commits the coffee stats too (generate-commit-message.js).
+ * `lastSaid` is Alfred's last subject for this data (his ledger keeps it), so
+ * he doesn't repeat a remark. He commits the coffee stats too
+ * (generate-commit-message.js).
  */
-function describeChange(stored, next) {
+function describeChange(stored, next, lastSaid = '') {
     const before = slots(stored);
     const after = slots(next);
     if (JSON.stringify(before) === JSON.stringify(after)) return null;
 
-    let message;
     const sameTitle = (a, b) => !!a && !!b && a.traktId === b.traktId;
     const started = after.inProgress.find(show => !before.inProgress.some(old => sameTitle(old, show)));
     // The newest show in progress, if I've watched more of it since last time
     const latest = after.inProgress[0];
     const latestBefore = latest && before.inProgress.find(old => sameTitle(old, latest));
     const watchedMore = latestBefore && latestBefore.lastWatchedAt !== latest.lastWatchedAt;
+    const movie = after.movies[0];
+
 
     if (after.previous && !sameTitle(before.previous, after.previous)) {
-        message = `📼 ${after.previous.title} finished. Filed under read-only, sir.`;
-    } else if (after.movies[0] && (!sameTitle(before.movies[0], after.movies[0]) ||
-        before.movies[0].watchedAt !== after.movies[0].watchedAt)) {
-        message = `🎬 ${after.movies[0].title} watched. I trust the popcorn held up, sir.`;
-    } else if (started) {
-        message = `📼 Now showing: ${started.title}. A new series, sir? I shall fetch the popcorn.`;
-    } else if (watchedMore) {
-        message = `📼 ${latest.title}${episodeCode(latest.episode)} watched. Just one more, I presume?`;
-    } else {
-        message = '📼 The Videos folder has been tidied, sir.';
+        const show = after.previous;
+        return subject('📼', `${show.title} finished`, {
+            seed: `finished:${show.traktId}:${show.finishedAt}`, lastSaid, pool: REMARKS.finished, context: { total: show.episodes }
+        });
     }
-
-    // Titles come from Trakt; keep the message to one line
-    return message.replace(/[\r\n]+/g, ' ');
+    if (movie && (!sameTitle(before.movies[0], movie) || before.movies[0].watchedAt !== movie.watchedAt)) {
+        const choice = { seed: `movie:${movie.traktId}:${movie.watchedAt}`, lastSaid };
+        // The same movie at the top again, watched later: a rewatch
+        if (sameTitle(before.movies[0], movie)) {
+            return subject('🎬', `${movie.title} watched again`, { ...choice, pool: REMARKS.rewatched });
+        }
+        return subject('🎬', `${movie.title} watched`, { ...choice, pool: REMARKS.movie, context: { runtime: movie.runtime } });
+    }
+    if (started) {
+        return subject('📼', `Now showing: ${started.title}`, {
+            seed: `started:${started.traktId}:${started.lastWatchedAt}`, lastSaid, pool: REMARKS.started,
+            context: { aired: started.aired, onTheGo: after.inProgress.length }
+        });
+    }
+    if (watchedMore) {
+        const [kind, context] = showProgress(latestBefore, latest);
+        return subject('📼', `${latest.title}${episodeCode(latest.episode)} watched`, {
+            seed: `watched:${latest.traktId}:${latest.lastWatchedAt}`, lastSaid, pool: REMARKS[kind], context
+        });
+    }
+    return subject('📼', 'The Videos folder has been tidied', {
+        seed: `tidied:${after.inProgress.map(show => show.traktId).join(',')}`, lastSaid, pool: REMARKS.tidied
+    });
 }
 
 // --- Main ----------------------------------------------------------------------------
@@ -318,7 +455,7 @@ async function main() {
         stored
     });
 
-    const message = describeChange(stored, next);
+    const message = describeChange(stored, next, lastSaid('watching'));
     if (!message) {
         console.log('No changes');
         return;
@@ -338,4 +475,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { collectWatching, countWatchedEpisodes, describeChange, latestDistinctMovies, mergeDeep, pickShows };
+module.exports = { REMARKS, collectWatching, countWatchedEpisodes, describeChange, latestDistinctMovies, mergeDeep, pickShows };

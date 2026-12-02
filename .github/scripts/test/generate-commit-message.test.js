@@ -4,9 +4,9 @@ const { buildMessage } = require('../generate-commit-message.js');
 
 const BEFORE = { totalSiteVisits: 164, currentBalance: 0, freeBeveragesRedeemed: 26, freeBeveragesAvailable: 6 };
 
-// Each case runs many times, because every message is picked at random from a pool
+// The remark is picked from the data (alfred-voice.js), so one call per case is enough
 function messages(oldStats, newStats) {
-    return Array.from({ length: 50 }, () => buildMessage(oldStats, newStats));
+    return [buildMessage(oldStats, newStats)];
 }
 
 test('a redeemed free coffee is announced with the new count', () => {
@@ -36,4 +36,12 @@ test('a stamp toward the next reward shows the balance', () => {
     for (const message of messages(BEFORE, { ...BEFORE, totalSiteVisits: 165, currentBalance: 2 })) {
         assert.match(message, /2\/10|2 of 10/);
     }
+});
+
+test('the remark changes from one visit to the next, and nods stay rare', () => {
+    const said = Array.from({ length: 200 }, (_, i) =>
+        buildMessage({ totalSiteVisits: 300 + i, currentBalance: 1 }, { totalSiteVisits: 301 + i, currentBalance: 2 }));
+    const nods = said.filter(message => message.endsWith('Endure, sir. The card will reward you in time.')).length;
+    assert.ok(nods < 50, `${nods} nods in 200 visits`);
+    assert.ok(new Set(said).size > 3);
 });
