@@ -88,9 +88,11 @@ test.describe('desktop', () => {
         test('closing stops the installation, and opening it again starts over', async ({ page }) => {
             await openFromDesktop(page, 'Source Code');
             await page.clock.runFor(3000);
-            const linesWhenClosed = await log(page).count();
             await installer(page).getByRole('button', { name: 'Cancel' }).click();
             await expect(installer(page)).toBeHidden();
+            // Counted once it's closed: the clock still ticks in real time, so
+            // a busy run can log another line between counting and clicking
+            const linesWhenClosed = await log(page).count();
 
             await page.clock.runFor(20000);
             await expect(log(page)).toHaveCount(linesWhenClosed);
