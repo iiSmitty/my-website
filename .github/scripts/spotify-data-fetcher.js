@@ -142,7 +142,7 @@ const REMARKS = {
             'Played rather often, sir.'
         ],
         nods: [
-            'Why do we play it again, sir? So we can learn the second verse.'
+            'Some days you just can\'t get rid of a song, sir.'
         ]
     },
     same: {

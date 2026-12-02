@@ -65,7 +65,7 @@ const REMARKS = {
             'The card starts again. As do we.',
         ],
         nods: [
-            'Why do we fill the card, sir? So we can learn to start it again.',
+            'If you are good at something, never do it for free. Except coffee, sir.',
         ],
     },
     milestone: {

@@ -293,7 +293,7 @@ const REMARKS = {
             'Back to a familiar cave, sir.'
         ],
         nods: [
-            'Why do we watch it again, sir? So we can catch what we missed.'
+            'Why so serious, sir? It is the same ending as last time.'
         ]
     },
     started: {
@@ -304,7 +304,7 @@ const REMARKS = {
             ({ onTheGo }) => onTheGo > 1 ? `That makes ${onTheGo} on the go, sir. I am keeping a list.` : 'Just the one on the go, sir. How orderly.'
         ],
         nods: [
-            'Why do we start new series, sir? So we can learn to finish them.'
+            'Where does he get those wonderful shows, sir?'
         ]
     },
     // Watching more of a show: what he says depends on where it has got to
@@ -348,7 +348,7 @@ const REMARKS = {
             'The story continues, I gather.'
         ],
         nods: [
-            'Why do we watch one more, sir? So we can learn to watch another.',
+            'The night is darkest just before the dawn, sir. Bed would be wise.',
             'Endure, sir. The next episode will not watch itself.'
         ]
     },
