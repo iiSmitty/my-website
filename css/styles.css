@@ -1522,6 +1522,25 @@ body.startup {
     image-rendering: pixelated;
 }
 
+/* In Memoriam.txt (in-memoriam.js) */
+.TextFileIcon_32x32 {
+    width: 32px;
+    height: 32px;
+    background-image: url(/icons/text-file-32.svg);
+    display: inline-block;
+    margin-bottom: 4px;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.TextFileIcon_16x16 {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    background: url(/icons/text-file-16.svg) no-repeat center;
+}
+
 /* The Recycle Bin window's title bar (recycle-bin.js) */
 .RecycleIcon_16x16 {
     display: inline-block;
@@ -1744,7 +1763,13 @@ body.startup {
     z-index: 1;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    /* Each icon's margin-bottom spaces the rows */
+    gap: 0 10px;
+    /* Like Win95, icons that don't fit above the taskbar start a new column */
+    flex-wrap: wrap;
+    align-content: flex-start;
+    max-height: calc(100vh - 20px - var(--taskbar-size, 28px));
+    max-height: calc(100dvh - 20px - var(--taskbar-size, 28px));
 }
 
 /* Hide desktop icons on mobile devices */

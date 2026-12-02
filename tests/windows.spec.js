@@ -2,7 +2,7 @@ const { test, expect, expectCentered } = require('./fixtures');
 const { fastForwardUntil } = require('./contact-helpers');
 
 // The home page's simpler desktop windows: Spotify, the GitHub installer
-// (Source Code), Dev Community (Slack) and My Computer.
+// (Source Code), Dev Community (Slack), My Computer and In Memoriam.txt.
 
 async function boot(page) {
     await page.goto('/');
@@ -164,6 +164,37 @@ test.describe('desktop', () => {
             await expect(deadDialog(page)).toBeVisible();
             await page.locator('#deadDeviceDialog').click({ position: { x: 5, y: 5 } });
             await expect(deadDialog(page)).toBeHidden();
+        });
+    });
+
+    test.describe('In Memoriam.txt', () => {
+        const note = (page) => page.getByRole('dialog', { name: 'In Memoriam.txt - Notepad' });
+
+        test('opens in Notepad, read-only, and Escape closes it', async ({ page }) => {
+            await boot(page);
+            await openFromDesktop(page, 'In Memoriam.txt');
+            await expect(note(page)).toBeVisible();
+
+            const text = note(page).getByRole('textbox', { name: 'In Memoriam.txt' });
+            await expect(text).toBeFocused();
+            await expect(text).not.toBeEditable();
+            await expect(text).toHaveValue(/^Sir Michael Caine\n14 March 1933 - 1 December 2026\n/);
+            await expect(text).toHaveValue(/Why do we fall, sir\?/);
+
+            await page.keyboard.press('Escape');
+            await expect(note(page)).toBeHidden();
+        });
+    });
+
+    test.describe('icons on a short screen', () => {
+        test.use({ viewport: { width: 1366, height: 768 } });
+
+        test('every icon stays above the taskbar, starting a new column if it must', async ({ page }) => {
+            await boot(page);
+            const bar = await page.getByRole('region', { name: 'Taskbar' }).boundingBox();
+            const icons = await page.locator('.desktop-icon').evaluateAll(all => all.map(icon => icon.getBoundingClientRect().bottom));
+            expect(icons).toHaveLength(9);
+            icons.forEach(bottom => expect(bottom).toBeLessThanOrEqual(bar.y));
         });
     });
 });

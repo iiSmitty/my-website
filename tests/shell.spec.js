@@ -42,7 +42,7 @@ test.describe('desktop', () => {
         await page.goto('/?showWatermark=true');
         const watermark = page.getByText('Activate Windows');
         await expect(watermark).toBeVisible();
-        await expect(page.locator('.desktop-icon')).toHaveCount(8);
+        await expect(page.locator('.desktop-icon')).toHaveCount(9);
 
         // Above the taskbar once it shows, like the real one, rather than over the clock
         await page.locator('#start-windows').click();

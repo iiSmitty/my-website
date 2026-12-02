@@ -96,7 +96,7 @@ function createStartupDialog() {
 
             const desktopIcons = document.querySelector('.desktop-icons');
             if (desktopIcons) {
-                desktopIcons.style.display = 'block';
+                desktopIcons.style.display = '';
             }
 
             // A link to a section (e.g. /#how-it-works) lands on it once Windows has started

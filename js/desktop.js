@@ -19,7 +19,9 @@ const DESKTOP_PROGRAMS = [
     // Something from 2014 is still in the Recycle Bin, and so is a coffee
     // routine (recycle-bin.js). It's an easter egg, so the Start menu doesn't
     // give it away.
-    { name: 'Recycle Bin', desktopIcon: 'RecycleIcon_32x32', open: () => openRecycleBin(), inStartMenu: false }
+    { name: 'Recycle Bin', desktopIcon: 'RecycleIcon_32x32', open: () => openRecycleBin(), inStartMenu: false },
+    // For Sir Michael Caine (in-memoriam.js). A file on the desktop, not a program.
+    { name: 'In Memoriam.txt', desktopIcon: 'TextFileIcon_32x32', open: () => openInMemoriam(), inStartMenu: false }
 ];
 
 // Clicking anywhere but an icon or a window deselects the desktop icons
@@ -35,10 +37,11 @@ function initializeDesktopClickHandler() {
 
 // A click selects a desktop icon, a double-click opens its program
 function initializeDesktopIcons() {
-    // Make sure the desktop icons are visible - override inline style
+    // Make sure the desktop icons are visible: drop any inline display so the
+    // stylesheet's column layout applies
     const desktopIconsContainer = document.querySelector('.desktop-icons');
     if (desktopIconsContainer) {
-        desktopIconsContainer.style.display = 'block';
+        desktopIconsContainer.style.display = '';
     }
 
     const desktopIcons = document.querySelectorAll('.desktop-icon');

@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 // startup.js shows the icons once "Start" is clicked
                 desktopIcons.style.display = 'none';
             } else {
-                desktopIcons.style.display = 'block';
+                desktopIcons.style.display = '';
             }
         }
     }
