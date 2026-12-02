@@ -1,14 +1,15 @@
 {
-  "entries": 15,
+  "entries": 16,
   "episodesByMonth": {
     "2026-10": 31,
-    "2026-11": 33
+    "2026-11": 33,
+    "2026-12": 2
   },
   "seriesFinished": 1,
   "shows": {
     "1399": {
       "title": "House",
-      "watched": 67,
+      "watched": 69,
       "firstSeenAt": "2026-10-02T13:52:23.000Z",
       "firstWatched": 31
     },
@@ -18,5 +19,6 @@
       "firstSeenAt": "2026-11-27T07:25:26.357Z",
       "firstWatched": 9
     }
-  }
+  },
+  "lastSubject": "📼 House S3E23 watched. I have marked the page, sir."
 }
