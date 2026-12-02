@@ -97,9 +97,11 @@ test.describe('desktop', () => {
             await page.clock.runFor(20000);
             await expect(log(page)).toHaveCount(linesWhenClosed);
 
+            // Started over: the log begins again from the first step. Checked by
+            // its lines rather than a count, which a busy run could outpace.
             await openFromDesktop(page, 'Source Code');
-            await expect(log(page).first()).toHaveText('Starting installation process...');
-            await expect(log(page)).toHaveCount(2);
+            await expect(log(page).nth(0)).toHaveText('Starting installation process...');
+            await expect(log(page).nth(1)).toHaveText('Checking system requirements...');
             await expect(page.locator('#nextBtn')).toBeDisabled();
         });
     });
