@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-02T08:43:53.817Z",
+  "lastUpdated": "2026-12-10T02:00:20.863Z",
   "inProgress": [
     {
       "title": "House",
@@ -46,6 +46,16 @@
   },
   "movies": [
     {
+      "title": "You've Got Mail",
+      "year": 1998,
+      "traktId": 4773,
+      "tmdbId": 9489,
+      "slug": "you-ve-got-mail-1998",
+      "runtime": 119,
+      "poster": "/rJLUSpmdxSMqqEsyzeCni3vy1ca.jpg",
+      "watchedAt": "2026-12-07T18:00:00.000Z"
+    },
+    {
       "title": "Mr. Magoo",
       "year": 1997,
       "traktId": 4725,
@@ -64,16 +74,6 @@
       "runtime": 94,
       "poster": "/sdxT2VjVSx9DRicwnuECUdBHeE7.jpg",
       "watchedAt": "2026-09-30T19:00:00.000Z"
-    },
-    {
-      "title": "Patch Adams",
-      "year": 1998,
-      "traktId": 5515,
-      "tmdbId": 10312,
-      "slug": "patch-adams-1998",
-      "runtime": 115,
-      "poster": "/xN1aKur5ddWQSXTqvzDPJD2TCxe.jpg",
-      "watchedAt": "2026-09-29T19:00:00.000Z"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "entries": 16,
+  "entries": 17,
   "episodesByMonth": {
     "2026-10": 31,
     "2026-11": 33,
@@ -20,5 +20,6 @@
       "firstWatched": 9
     }
   },
-  "lastSubject": "📼 House S3E23 watched. I have marked the page, sir."
+  "lastSubject": "🎬 You've Got Mail watched. I trust the popcorn held up, sir.",
+  "lastEntryAt": "2026-12-10T02:00:22.120Z"
 }
