@@ -38,7 +38,7 @@ const TASKMGR_PROCESSES = {
     },
     'quiet-week.yml': {
         image: 'QUIETWK.EXE',
-        description: 'Every evening, checks for a week with no coffee and no episode. Alfred then opens a notice on GitHub, which closes itself when either resumes.'
+        description: 'Every evening, checks for a week with no coffee and nothing watched. Alfred then opens a notice on GitHub, which closes itself when either resumes.'
     },
     'update-sponsors.yml': {
         image: 'SPONSORS.EXE',

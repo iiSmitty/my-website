@@ -59,7 +59,7 @@ jobs:
           git config --local user.email "292474565+waynemanor-butler@users.noreply.github.com"
           git config --local user.name "Alfred Pennyworth"
           SUBJECT="${COMMIT_MSG:-📼 The Videos folder has been tidied, sir.}"
-          # An open quiet-week notice, which an episode closes (quiet-week.js). None if the lookup fails.
+          # An open quiet-week notice, which an episode or a film closes (quiet-week.js). None if the lookup fails.
           export QUIET_NOTICE=$(node .github/scripts/quiet-week.js open-notice || true)
           # Alfred's ledger adds a body and trailers. If it fails, the subject alone will do.
           if ! node .github/scripts/ledger.js watching "$SUBJECT" > "$RUNNER_TEMP/commit-msg"; then

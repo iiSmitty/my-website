@@ -297,7 +297,26 @@ test('an episode during a quiet-week notice closes it', () => {
     assert.match(message, /\n\n1 episode this month so far\. Normal service resumes, sir\.\n\nCloses #7\n\n/);
 });
 
-test('a change that is not a coffee or an episode leaves the notice open', () => {
+test('a film during a quiet-week notice closes it', () => {
+    const film = (traktId, title, watchedAt) => ({ traktId, title, watchedAt });
+    const old = film(1842, 'Addams Family Values', '2026-09-30T19:00:00Z');
+    const { message } = record('watching', {
+        ledger: null, before: { movies: [old] }, after: { movies: [film(4725, 'Mr. Magoo', '2026-11-27T18:00:00Z'), old] },
+        now: at('2026-11-28T05:23:00Z'), subject: 'x', context: { quietNotice: 7 },
+    });
+    assert.match(message, /\n\nNormal service resumes, sir\.\n\nCloses #7\n\n/);
+});
+
+test('the same films again leave the notice open', () => {
+    const movies = [{ traktId: 4725, title: 'Mr. Magoo', watchedAt: '2026-11-27T18:00:00Z' }];
+    const { message } = record('watching', {
+        ledger: null, before: { movies }, after: { movies },
+        now: at('2026-11-28T05:23:00Z'), subject: 'x', context: { quietNotice: 7 },
+    });
+    assert.doesNotMatch(message, /Closes|Normal service/);
+});
+
+test('a change that is not a coffee, an episode or a film leaves the notice open', () => {
     const redeemed = record('coffee', {
         ledger: null, before: coffee(161, '2026-11-01T08:00:00Z', { freeBeveragesRedeemed: 30 }), after: coffee(161, '2026-11-01T08:00:00Z'),
         now: at('2026-11-14T08:00:00Z'), subject: 'x', context: { quietNotice: 12 },

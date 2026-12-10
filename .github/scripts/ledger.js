@@ -243,7 +243,13 @@ function recordWatching(ledger, before, after, now, context = {}) {
     const trailers = shows
         .filter(show => isCount(show.watched) && isCount(show.aired))
         .map(show => ['Watching', `${oneLine(show.title)} ${show.watched}/${show.aired}`]);
-    return { remarks, trailers, resumed: episodes > 0 };
+    return { remarks, trailers, resumed: episodes > 0 || newestFilmAt(after) > newestFilmAt(before) };
+}
+
+/** When the newest film in a watching report was watched, or -Infinity */
+function newestFilmAt(watching) {
+    const movies = watching && Array.isArray(watching.movies) ? watching.movies : [];
+    return Math.max(-Infinity, ...movies.map(movie => movie && timeOf(movie.watchedAt)).filter(time => typeof time === 'number'));
 }
 
 // --- sponsors ---
@@ -345,8 +351,8 @@ const RECORDERS = { coffee: recordCoffee, watching: recordWatching, sponsors: re
  * One entry in the ledger: the updated ledger and the full commit message.
  * `context.entriesElsewhere` is the other sources' entry counts, so the entry
  * number runs across all of Alfred's commits. `context.quietNotice` is the
- * number of an open quiet-week notice (quiet-week.js): a coffee or an episode
- * ends the quiet spell, so the commit closes it. Pure: nothing is read or written.
+ * number of an open quiet-week notice (quiet-week.js): a coffee, an episode or
+ * a film ends the quiet spell, so the commit closes it. Pure: nothing is read or written.
  */
 function record(source, { ledger, before, after, now, subject, context = {} }) {
     const next = normalise(source, ledger);

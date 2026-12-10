@@ -1,6 +1,6 @@
 name: Quiet Week
 
-# When a week goes by with no coffee and no episode (the week that makes the
+# When a week goes by with no coffee and nothing watched (the week that makes the
 # PC Tired), Alfred opens one plain issue saying so. His next coffee or
 # watching commit closes it with "Closes #N". This daily check opens the
 # notice, and closes one that's no longer true if a commit didn't.

@@ -221,6 +221,7 @@ const pcHealthState = {
     // data/watching.json and data/spotify-data.json, when they've loaded
     watchedAt: null,
     watchedTitle: null,
+    watchedKind: null,
     track: null,
     // The last answer from the API
     server: null,
@@ -414,12 +415,13 @@ async function loadPcHealthData() {
     pcHealthState.shared = Boolean(features && features.pcHealthShared === true);
     if (!pcHealthState.shared) pcHealthState.status = 'off';
 
-    const episode = pcHealthLatestEpisode(watching);
-    if (episode) {
-        pcHealthState.watchedAt = episode.at;
-        pcHealthState.watchedTitle = episode.title;
+    const watch = pcHealthLatestWatch(watching);
+    if (watch) {
+        pcHealthState.watchedAt = watch.at;
+        pcHealthState.watchedTitle = watch.title;
+        pcHealthState.watchedKind = watch.kind;
         // So the Mood row can count it on the next visit, before this loads
-        writePcHealthMemory({ watchedAt: episode.at });
+        writePcHealthMemory({ watchedAt: watch.at });
     }
 
     const track = spotify && Array.isArray(spotify.topTracks) && spotify.topTracks[0];
@@ -614,7 +616,8 @@ function pcHealthLifeText(now) {
     if (Number.isFinite(visit)) parts.push(`André last had a coffee ${pcHealthAgo(visit, now)}.`);
     const watched = Date.parse(pcHealthState.watchedAt);
     if (Number.isFinite(watched) && pcHealthState.watchedTitle) {
-        parts.push(`Last episode: ${pcHealthState.watchedTitle}, ${pcHealthAgo(watched, now)}.`);
+        const label = pcHealthState.watchedKind === 'film' ? 'Last film' : 'Last episode';
+        parts.push(`${label}: ${pcHealthState.watchedTitle}, ${pcHealthAgo(watched, now)}.`);
     }
     return parts.join(' ');
 }

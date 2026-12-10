@@ -1,14 +1,15 @@
 /**
- * The quiet-week notice. When a week goes by with no coffee and no episode,
- * Alfred opens one plain issue saying so. It closes itself: his next coffee or
- * watching commit carries "Closes #N" (ledger.js), and GitHub closes the issue
- * when that commit lands on main.
+ * The quiet-week notice. When a week goes by with no coffee and nothing
+ * watched, Alfred opens one plain issue saying so. It closes itself: his next
+ * coffee or watching commit carries "Closes #N" (ledger.js), and GitHub closes
+ * the issue when that commit lands on main.
  *
  * The rule is the site's own (js/pc-health.js): a week is quiet when both the
- * last coffee (coffee-stats.json lastVisitAt) and the latest episode
- * (watching.json, the newest of inProgress[].lastWatchedAt and
- * previous.finishedAt) are known and more than seven days old. That is the
- * week that makes the PC Tired.
+ * last coffee (coffee-stats.json lastVisitAt) and the last thing watched
+ * (watching.json, the newest of inProgress[].lastWatchedAt,
+ * previous.finishedAt and movies[].watchedAt) are known and more than seven
+ * days old. That is the week that makes the PC Tired, and the one his profile
+ * calls quiet.
  *
  *     node .github/scripts/quiet-week.js check
  *         Run daily by .github/workflows/quiet-week.yml. Opens the notice when
@@ -49,33 +50,35 @@ function dayAndMonth(time) {
 }
 
 /**
- * When the latest episode was watched, or null. Like the site's
- * pcHealthLatestEpisode: the newest of the shows in progress and the show
- * last finished, whose final episode leaves inProgress for previous.
+ * When I last watched something, or null. Like the site's pcHealthLatestWatch:
+ * the newest of the shows in progress, the show last finished (whose final
+ * episode leaves inProgress for previous) and the films.
  */
-function latestEpisodeAt(watching) {
+function latestWatchedAt(watching) {
     if (!watching) return null;
+    const list = key => (Array.isArray(watching[key]) ? watching[key] : []);
     const times = [
-        ...(Array.isArray(watching.inProgress) ? watching.inProgress : []).map(show => show && timeOf(show.lastWatchedAt)),
+        ...list('inProgress').map(show => show && timeOf(show.lastWatchedAt)),
         timeOf(watching.previous && watching.previous.finishedAt),
+        ...list('movies').map(movie => movie && timeOf(movie.watchedAt)),
     ].filter(time => typeof time === 'number');
     return times.length ? Math.max(...times) : null;
 }
 
 /**
- * The quiet spell, or null: when the last coffee and episode were, if both
+ * The quiet spell, or null: when the last coffee and watch were, if both
  * are known and over a week old. Unknown dates never make a week quiet.
  */
 function quietSpell(coffee, watching, now) {
     const coffeeAt = timeOf(coffee && coffee.lastVisitAt);
-    const watchedAt = latestEpisodeAt(watching);
+    const watchedAt = latestWatchedAt(watching);
     const stale = time => time !== null && now - time > QUIET_DAYS * DAY_MS;
     return stale(coffeeAt) && stale(watchedAt) ? { coffeeAt, watchedAt } : null;
 }
 
 function noticeBody({ coffeeAt, watchedAt }) {
     return [
-        `No coffee logged since ${dayAndMonth(coffeeAt)}, and no episode watched since ${dayAndMonth(watchedAt)}.`,
+        `No coffee logged since ${dayAndMonth(coffeeAt)}, and nothing watched since ${dayAndMonth(watchedAt)}.`,
         '',
         'I mention it for the record only. This notice will close itself when either resumes.',
         '',
@@ -92,7 +95,7 @@ function notices(issues) {
 
 /**
  * What to do today: { action: 'open', body } | { action: 'close', number } | { action: 'none' }.
- * A spell is noted once: a notice opened since the last coffee and episode
+ * A spell is noted once: a notice opened since the last coffee and watch
  * covers it, open or closed.
  */
 function decide(spell, issues) {
@@ -156,4 +159,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { latestEpisodeAt, quietSpell, noticeBody, notices, decide, MARKER };
+module.exports = { latestWatchedAt, quietSpell, noticeBody, notices, decide, MARKER };

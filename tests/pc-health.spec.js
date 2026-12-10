@@ -795,6 +795,21 @@ test.describe('animation', () => {
         await expect(page.locator('#pcHealthLife')).toContainText('Last episode: The Celebrity Traitors, 2 days ago.');
     });
 
+    test('a film this week counts too', async ({ page }) => {
+        // No coffee in eight days and House ten days ago, but a film three days ago
+        await setup(page, {
+            coffee: { lastVisitAt: new Date(NOW - 8 * DAY).toISOString() },
+            watching: { movies: [{ title: 'Mr. Magoo', year: 1997, slug: 'mr-magoo-1997', watchedAt: new Date(NOW - 3 * DAY).toISOString() }] }
+        });
+        await boot(page);
+        await openFromRow(page);
+
+        // 40 + 10, not a quiet week
+        await expect(page.locator('#pcHealthPercent')).toHaveText('50%');
+        await expect(page.locator('#pcHealthState')).toHaveText('Okay');
+        await expect(page.locator('#pcHealthLife')).toContainText('Last film: Mr. Magoo, 3 days ago.');
+    });
+
     test('before the coffee fetcher has seen a visit, the week isn\'t quiet', async ({ page }) => {
         // No lastVisitAt at all, and no episode in ten days
         await setup(page, { coffee: { lastVisitAt: undefined } });

@@ -111,30 +111,32 @@ function pcHealthStale(isoTime, days, now) {
 }
 
 /**
- * The episode I watched last, as { at, title }, or null. The newest of the
- * shows in progress and the show I last finished: a series' final episode
- * moves it out of inProgress and into previous. Alfred's quiet-week check
- * (.github/scripts/quiet-week.js) reads watching.json the same way.
+ * What I watched last, as { at, title, kind } with kind 'episode' or 'film',
+ * or null. The newest of the shows in progress, the show I last finished (a
+ * series' final episode moves it out of inProgress and into previous) and
+ * the films. Alfred's quiet-week check (.github/scripts/quiet-week.js) and
+ * his profile read watching.json the same way.
  */
-function pcHealthLatestEpisode(watching) {
+function pcHealthLatestWatch(watching) {
     if (!watching) return null;
+    const list = key => (Array.isArray(watching[key]) ? watching[key] : []);
     const finished = watching.previous;
     const candidates = [
-        ...(Array.isArray(watching.inProgress) ? watching.inProgress : [])
-            .map(show => show && { at: show.lastWatchedAt, title: show.title }),
-        finished && { at: finished.finishedAt, title: finished.title }
-    ].filter(episode => episode && typeof episode.at === 'string' && Number.isFinite(Date.parse(episode.at)));
+        ...list('inProgress').map(show => show && { at: show.lastWatchedAt, title: show.title, kind: 'episode' }),
+        finished && { at: finished.finishedAt, title: finished.title, kind: 'episode' },
+        ...list('movies').map(movie => movie && { at: movie.watchedAt, title: movie.title, kind: 'film' })
+    ].filter(watch => watch && typeof watch.at === 'string' && Number.isFinite(Date.parse(watch.at)));
     if (!candidates.length) return null;
     const latest = candidates.reduce((a, b) => (Date.parse(b.at) > Date.parse(a.at) ? b : a));
-    return { at: latest.at, title: typeof latest.title === 'string' ? latest.title : null };
+    return { at: latest.at, title: typeof latest.title === 'string' ? latest.title : null, kind: latest.kind };
 }
 
 /**
  * How my week is going: 40, +15 if I bought a coffee in the last two days,
- * +10 if I watched an episode in the last seven, and -15 for a quiet week
- * (no coffee and no episode in seven days), which makes it Tired. Only
- * known dates make a week quiet: no coffee date yet, or an episode this
- * browser hasn't heard of, never does.
+ * +10 if I watched an episode or a film in the last seven, and -15 for a
+ * quiet week (no coffee and nothing watched in seven days), which makes it
+ * Tired. Only known dates make a week quiet: no coffee date yet, or a watch
+ * this browser hasn't heard of, never does.
  */
 function pcHealthBaseline(coffee, watchedAt, now) {
     const coffeeAt = coffee && coffee.lastVisitAt;
