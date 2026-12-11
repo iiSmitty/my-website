@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-10T02:00:20.863Z",
+  "lastUpdated": "2026-12-11T02:00:17.241Z",
   "inProgress": [
     {
       "title": "House",
@@ -8,11 +8,7 @@
       "tmdbId": 1408,
       "slug": "house",
       "poster": "/3Cz7ySOQJmqiuTdrc6CY0r65yDI.jpg",
-      "episode": {
-        "season": 3,
-        "number": 23,
-        "title": "The Jerk"
-      },
+      "episode": null,
       "watched": 69,
       "aired": 177,
       "lastWatchedAt": "2026-12-01T19:30:00.000Z"
@@ -24,11 +20,7 @@
       "tmdbId": 120911,
       "slug": "the-terminal-list",
       "poster": "/xyFAzP7RKK8cARCSalIZ9A9T0jV.jpg",
-      "episode": {
-        "season": 2,
-        "number": 1,
-        "title": "ROMULUS S.V."
-      },
+      "episode": null,
       "watched": 9,
       "aired": 16,
       "lastWatchedAt": "2026-11-26T18:00:00.000Z"
