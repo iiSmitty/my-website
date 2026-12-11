@@ -1868,6 +1868,23 @@ body.is-touch-device .desktop-icons,
     font-size: 11px;
 }
 
+/* A heading over a group of devices, ruled off to the window's edge */
+.tech-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 0 2px;
+    font-size: 11px;
+    font-weight: bold;
+    color: #000080;
+}
+
+.tech-group::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #808080;
+}
+
 .tech-item:hover {
     background-color: #d0d0d0;
 }

@@ -139,13 +139,31 @@ test.describe('desktop', () => {
         });
 
         test('counts its devices, and selects one row at a time', async ({ page }) => {
-            await expect(page.locator('#tech-item-counter')).toHaveText('9 object(s)');
+            await expect(page.locator('#tech-item-counter')).toHaveText('10 object(s)');
 
             await row(page, 'Logitech G305').click();
             await expect(row(page, 'Logitech G305')).toHaveClass(/selected/);
             await row(page, 'Dell U2412M').click();
             await expect(row(page, 'Dell U2412M')).toHaveClass(/selected/);
             await expect(myComputer(page).locator('.tech-item.selected')).toHaveCount(1);
+        });
+
+        test('splits its devices into day, night and the utility belt', async ({ page }) => {
+            // Each device under the group heading above it
+            const groups = await myComputer(page).locator('.folder-view').evaluate(view => {
+                const found = {};
+                let group = null;
+                for (const el of view.children) {
+                    if (el.matches('.tech-group')) found[group = el.textContent.trim()] = [];
+                    else if (el.matches('.tech-item')) found[group].push(el.querySelector('.tech-item-name').textContent.trim());
+                }
+                return found;
+            });
+
+            expect(Object.keys(groups)).toEqual(['Wayne Enterprises (day)', 'Gotham (night)', 'Utility belt']);
+            expect(groups['Wayne Enterprises (day)']).toEqual(['Dell Pro 16 Plus']);
+            expect(groups['Gotham (night)']).toEqual(['GOTHAM95']);
+            expect(groups['Utility belt']).toHaveLength(8);
         });
 
         test('the dead headset explains itself, and OK, Escape or the backdrop dismisses it', async ({ page }) => {
