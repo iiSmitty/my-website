@@ -139,7 +139,7 @@ test.describe('desktop', () => {
         });
 
         test('counts its devices, and selects one row at a time', async ({ page }) => {
-            await expect(page.locator('#tech-item-counter')).toHaveText('10 object(s)');
+            await expect(page.locator('#tech-item-counter')).toHaveText('11 object(s)');
 
             await row(page, 'Logitech G305').click();
             await expect(row(page, 'Logitech G305')).toHaveClass(/selected/);
@@ -163,7 +163,7 @@ test.describe('desktop', () => {
             expect(Object.keys(groups)).toEqual(['Wayne Enterprises (day)', 'Gotham (night)', 'Utility belt']);
             expect(groups['Wayne Enterprises (day)']).toEqual(['Dell Pro 16 Plus']);
             expect(groups['Gotham (night)']).toEqual(['GOTHAM95']);
-            expect(groups['Utility belt']).toHaveLength(8);
+            expect(groups['Utility belt']).toHaveLength(9);
         });
 
         test('the dead headset explains itself, and OK, Escape or the backdrop dismisses it', async ({ page }) => {
