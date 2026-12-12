@@ -12,10 +12,12 @@ const due = (time) => jobsDue(time).map((job) => job.workflow);
 test('each workflow is due at its hour (UTC)', () => {
   assert.deepEqual(due(at(24, 2)), ['update-watching.yml']);
   assert.deepEqual(due(at(24, 6)), ['update-sponsors.yml']);
+  assert.deepEqual(due(at(24, 7)), ['update-strava-data.yml']);
   assert.deepEqual(due(at(24, 8)), ['update-coffee-stats.yml']);
   assert.deepEqual(due(at(24, 12)), ['update-coffee-stats.yml']);
   assert.deepEqual(due(at(24, 16)), ['update-coffee-stats.yml']);
   assert.deepEqual(due(at(24, 17)), ['quiet-week.yml']);
+  assert.deepEqual(due(at(24, 19)), ['update-strava-data.yml']);
 });
 
 test('Spotify only runs on Mondays', () => {
@@ -24,7 +26,7 @@ test('Spotify only runs on Mondays', () => {
 });
 
 test('nothing is due in the other hours', () => {
-  const busy = new Set([0, 2, 6, 8, 12, 16, 17]);
+  const busy = new Set([0, 2, 6, 7, 8, 12, 16, 17, 19]);
   for (let hour = 0; hour < 24; hour++) {
     if (!busy.has(hour)) assert.deepEqual(due(at(24, hour)), [], `hour ${hour}`);
   }

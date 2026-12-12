@@ -5,7 +5,7 @@ const { record, composeMessage, emptyLedger, ordinal, monthKey } = require('../l
 const DAY = 24 * 60 * 60 * 1000;
 const at = iso => Date.parse(iso);
 
-// Shapes match data/coffee-stats.json, watching.json, sponsors.json and spotify-data.json (November 2026)
+// Shapes match data/coffee-stats.json, watching.json, sponsors.json, spotify-data.json and strava-pbs.json (November 2026)
 function coffee(visits, lastVisitAt, extra = {}) {
     return { totalSiteVisits: visits, currentBalance: visits % 10, freeBeveragesRedeemed: 31, freeBeveragesAvailable: 1, lastVisitAt, ...extra };
 }
@@ -416,4 +416,40 @@ test('a Spotify entry never closes a quiet-week notice', () => {
         subject: '🎧 Filed.', context: { quietNotice: 12 },
     });
     assert.doesNotMatch(message, /Closes #/);
+});
+
+// --- strava ---
+
+function strava(lastUpdated, bests, counts = { '5k': 40, '10k': 12, half_marathon: 3, marathon: 0 }) {
+    const personalBests = {};
+    for (const [key, [time, seconds, startDate]] of Object.entries(bests)) {
+        personalBests[key] = { formatted_time: time, normalized_time: seconds, start_date: startDate };
+    }
+    return { personalBests, completedCounts: counts, lastUpdated };
+}
+
+function stravaEntry(before, after, now) {
+    return record('strava', { ledger: null, before, after, now: at(now), subject: '🏃 Filed.' });
+}
+
+test('a new best says how long the old one stood, and the trailers list bests and runs', () => {
+    const before = strava('2026-12-01T19:00:00Z', { '5k': ['20:59', 1259, '2025-03-27T16:00:37Z'], '10k': ['44:10', 2650, '2026-11-20T16:00:00Z'] });
+    const after = strava('2026-12-12T19:00:00Z', { '5k': ['20:41', 1241, '2026-12-12T16:00:00Z'], '10k': ['44:10', 2650, '2026-11-20T16:00:00Z'] },
+        { '5k': 41, '10k': 12, half_marathon: 3, marathon: 0 });
+    const { message } = stravaEntry(before, after, '2026-12-12T19:00:00Z');
+    assert.equal(message, '🏃 Filed.\n\nThe old 5K best had stood since March 2025.\n\n' +
+        'Bests: 5K 20:41, 10K 44:10\nRuns: 5K 41, 10K 12, half marathon 3, marathon 0\nEntry: 1\n');
+});
+
+test('a run after a month or more without one is mentioned', () => {
+    const bests = { '5k': ['20:59', 1259, '2025-03-27T16:00:37Z'] };
+    const back = stravaEntry(strava('2026-03-20T07:04:57Z', bests), strava('2026-12-12T19:00:00Z', bests), '2026-12-12T19:00:00Z');
+    assert.equal(body(back.message), 'The first entry in the running log since 20 March.');
+    const soon = stravaEntry(strava('2026-12-01T19:00:00Z', bests), strava('2026-12-12T19:00:00Z', bests), '2026-12-12T19:00:00Z');
+    assert.ok(body(soon.message).startsWith('Bests:'));
+});
+
+test('a first Strava entry has no remarks', () => {
+    const { message } = stravaEntry(null, strava('2026-12-12T19:00:00Z', {}, {}), '2026-12-12T19:00:00Z');
+    assert.equal(message, '🏃 Filed.\n\nEntry: 1\n');
 });

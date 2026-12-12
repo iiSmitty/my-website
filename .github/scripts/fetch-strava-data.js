@@ -1,11 +1,23 @@
-const axios = require('axios');
+/**
+ * Saves my running personal bests and completed-distance counts from Strava
+ * to data/strava-pbs.json, for the Strava PBs page.
+ *
+ * The file is only written when the bests or the counts change, so a day
+ * without a run makes no commit. Alfred commits the result, so this also
+ * prints an in-character commit message and passes it to the workflow as the
+ * step output `message`.
+ *
+ * No dependencies: Node's built-in fetch does the talking.
+ */
+
 const fs = require('fs');
 const path = require('path');
+const { lastSaid, subject } = require('./alfred-voice.js');
 
-// Strava API credentials from environment variables
-const clientId = process.env.STRAVA_CLIENT_ID;
-const clientSecret = process.env.STRAVA_CLIENT_SECRET;
-const refreshToken = process.env.STRAVA_REFRESH_TOKEN;
+const DATA_PATH = path.join(__dirname, '..', '..', 'data', 'strava-pbs.json');
+const TOKEN_ENDPOINT = 'https://www.strava.com/oauth/token';
+const API = 'https://www.strava.com/api/v3';
+const REQUEST_TIMEOUT_MS = 15000;
 
 // Standard running distances in meters - simplified to only what we need
 const standardDistances = {
@@ -32,51 +44,68 @@ function formatTime(seconds) {
       : `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
 }
 
-async function getAccessToken() {
-  try {
-    const response = await axios.post('https://www.strava.com/oauth/token', {
+// --- Strava ---------------------------------------------------------------------------
+
+/**
+ * A failure that retrying won't fix, such as missing credentials or a
+ * refresh token Strava no longer accepts. The workflow only retries other
+ * failures: a 5xx, a 429, a timeout or a dropped connection.
+ */
+class NoRetryError extends Error {}
+const NO_RETRY_EXIT_CODE = 2;
+
+/**
+ * Whether Strava refused us outright. 400 and 401 from the token endpoint
+ * mean a revoked refresh token or a bad client; 401 and 403 from the API mean
+ * a token without the activity:read_all scope. A 429 or a 5xx is worth retrying.
+ */
+function isRefusal(url, status) {
+  if (url === TOKEN_ENDPOINT) return status === 400 || status === 401;
+  return status === 401 || status === 403;
+}
+
+async function stravaJson(url, options = {}) {
+  const response = await fetch(url, { ...options, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  const text = await response.text();
+  if (!response.ok) {
+    const detail = `${url.split('?')[0]}: HTTP ${response.status} ${text.replace(/\s+/g, ' ').slice(0, 200)}`;
+    throw isRefusal(url, response.status) ? new NoRetryError(`Strava refused, not retrying: ${detail}`) : new Error(detail);
+  }
+  return JSON.parse(text);
+}
+
+async function getAccessToken({ clientId, clientSecret, refreshToken }) {
+  const data = await stravaJson(TOKEN_ENDPOINT, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
       client_id: clientId,
       client_secret: clientSecret,
       refresh_token: refreshToken,
       grant_type: 'refresh_token'
-    });
-
-    return response.data.access_token;
-  } catch (error) {
-    console.error('Error getting access token:', error.message);
-    throw error;
-  }
+    }).toString()
+  });
+  return data.access_token;
 }
 
-async function fetchActivities(accessToken, page = 1, perPage = 200, allActivities = [], maxPages = 30) {
-  try {
+async function fetchActivities(accessToken, perPage = 200, maxPages = 30) {
+  const allActivities = [];
+  for (let page = 1; page <= maxPages; page++) {
     console.log(`Fetching page ${page} of activities...`);
-    const response = await axios.get('https://www.strava.com/api/v3/athlete/activities', {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`
-      },
-      params: {
-        per_page: perPage,
-        page: page
-      }
+    const params = new URLSearchParams({ per_page: String(perPage), page: String(page) });
+    const activities = await stravaJson(`${API}/athlete/activities?${params}`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
     });
+    allActivities.push(...activities);
 
-    const activities = response.data;
-    allActivities = [...allActivities, ...activities];
-
-    // If we received a full page of activities and haven't reached our max page limit, continue fetching
-    if (activities.length === perPage && page < maxPages) {
-      // Add a short delay to avoid hitting Strava API rate limits
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      return fetchActivities(accessToken, page + 1, perPage, allActivities, maxPages);
-    }
-
-    console.log(`Fetched a total of ${allActivities.length} activities`);
-    return allActivities;
-  } catch (error) {
-    console.error('Error fetching activities:', error.message);
-    throw error;
+    // A short page is the last one
+    if (activities.length < perPage) break;
+    // A short pause between pages, to stay inside Strava's rate limits
+    await new Promise(resolve => setTimeout(resolve, 1000));
   }
+
+  console.log(`Fetched a total of ${allActivities.length} activities`);
+  return allActivities;
 }
 
 function isRunningActivity(activity) {
@@ -190,14 +219,11 @@ function countCompletedDistances(activities) {
 async function fetchDetailedActivity(accessToken, activityId) {
   try {
     console.log(`Fetching detailed activity ${activityId}...`);
-    const response = await axios.get(`https://www.strava.com/api/v3/activities/${activityId}?include_all_efforts=true`, {
-      headers: {
-        'Authorization': `Bearer ${accessToken}`
-      }
+    return await stravaJson(`${API}/activities/${activityId}?include_all_efforts=true`, {
+      headers: { Authorization: `Bearer ${accessToken}` }
     });
-
-    return response.data;
   } catch (error) {
+    if (error instanceof NoRetryError) throw error;
     console.error(`Error fetching detailed activity ${activityId}:`, error.message);
     return null;
   }
@@ -395,90 +421,165 @@ async function findCalculatedPersonalBests(activities) {
   return personalBests;
 }
 
-async function main() {
-  try {
-    // Get access token
-    const accessToken = await getAccessToken();
+// Best efforts first, then the calculated fallback for any distance they miss,
+// in the order the page shows them
+async function findAllPersonalBests(activities, accessToken) {
+  console.log('Finding personal bests using Strava best efforts...');
+  const personalBests = await findPersonalBests(activities, accessToken);
 
-    // Load existing PR data if available
-    let existingData = {};
-    const dataPath = path.join(process.cwd(), 'data', 'strava-pbs.json');
-
-    if (fs.existsSync(dataPath)) {
-      try {
-        console.log('Loading existing PR data...');
-        existingData = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
-        console.log('Existing PR data loaded successfully');
-      } catch (error) {
-        console.warn('Error loading existing PR data, will create new file:', error.message);
-      }
-    }
-
-    // Fetch activities
-    console.log('Fetching activities...');
-    const activities = await fetchActivities(accessToken);
-    console.log(`Retrieved ${activities.length} activities`);
-
-    // Find personal bests using best efforts data
-    console.log('Finding personal bests using Strava best efforts...');
-    existingData.personalBests = await findPersonalBests(activities, accessToken);
-
-    // If we couldn't find all PRs with best efforts, fall back to our calculation method
-    const missingDistances = Object.keys(standardDistances).filter(
-        distance => !existingData.personalBests[distance]
-    );
-
-    if (missingDistances.length > 0) {
-      console.log(`\nCouldn't find PRs for these distances using best efforts: ${missingDistances.join(', ')}`);
-      console.log('Falling back to calculated PRs for these distances...');
-
-      // Get calculated PRs for all distances using the calculation method
-      const calculatedPRs = await findCalculatedPersonalBests(activities);
-
-      // Only use calculated PRs for distances where we couldn't find best efforts
-      missingDistances.forEach(distance => {
-        if (calculatedPRs[distance]) {
-          console.log(`Using calculated PR for ${distance}: ${calculatedPRs[distance].formatted_time}`);
-          existingData.personalBests[distance] = calculatedPRs[distance];
-        }
-      });
-    }
-
-    // Count completed distances
-    console.log('Counting completed distances...');
-    existingData.completedCounts = countCompletedDistances(activities);
-    existingData.lastUpdated = new Date().toISOString();
-
-    // Create a sorted personalBests object before saving
-    const sortedPersonalBests = {};
-    ['5k', '10k', 'half_marathon'].forEach(distance => {
-      if (existingData.personalBests[distance]) {
-        sortedPersonalBests[distance] = existingData.personalBests[distance];
+  const missingDistances = Object.keys(standardDistances).filter(distance => !personalBests[distance]);
+  if (missingDistances.length > 0) {
+    console.log(`\nCouldn't find PRs for these distances using best efforts: ${missingDistances.join(', ')}`);
+    console.log('Falling back to calculated PRs for these distances...');
+    const calculatedPRs = await findCalculatedPersonalBests(activities);
+    missingDistances.forEach(distance => {
+      if (calculatedPRs[distance]) {
+        console.log(`Using calculated PR for ${distance}: ${calculatedPRs[distance].formatted_time}`);
+        personalBests[distance] = calculatedPRs[distance];
       }
     });
-    existingData.personalBests = sortedPersonalBests;
+  }
 
-    // Ensure data directory exists
-    const dataDir = path.join(process.cwd(), 'data');
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
+  const sorted = {};
+  Object.keys(standardDistances).forEach(distance => {
+    if (personalBests[distance]) sorted[distance] = personalBests[distance];
+  });
+  return sorted;
+}
 
-    // Validate PRs before writing to file
-    if (validatePRs(existingData.personalBests)) {
-      // Write the updated data to a JSON file
-      fs.writeFileSync(
-          dataPath,
-          JSON.stringify(existingData, null, 2)
-      );
-      console.log('Personal bests data updated successfully');
-    } else {
-      console.error('Skipping file write due to invalid PR data');
-      process.exit(1);
-    }
-  } catch (error) {
-    console.error('Error:', error.message);
-    process.exit(1);
+// --- Alfred's commit message ----------------------------------------------------------
+
+const DISTANCE_LABELS = { '5k': '5K', '10k': '10K', 'half_marathon': 'half marathon' };
+
+// Alfred's remarks (alfred-voice.js picks one)
+const REMARKS = {
+  newBest: {
+    lines: [
+      'Shall I have the trophy cabinet dusted, sir?',
+      'I shall amend the record books, sir.',
+      'Quicker than the post, sir.',
+      'I had scarcely put the kettle on, sir.'
+    ],
+    nods: [
+      'Why do we run, sir? So that we can come back faster.'
+    ]
+  },
+  run: {
+    lines: [
+      'Duly noted in the running log, sir.',
+      'Your shoes are by the door, sir. Drying.',
+      'Another one for the log, sir.',
+      'I have put the kettle on, sir.'
+    ],
+    nods: [
+      'Some men just want to watch the splits burn, sir.'
+    ]
+  },
+  updated: {
+    lines: [
+      'The records are corrected, sir.',
+      'A small amendment, sir.'
+    ]
+  },
+  filed: {
+    lines: [
+      'All in order, sir.',
+      'Nothing further to report, sir.'
+    ]
+  }
+};
+
+function totalRuns(data) {
+  const counts = (data && data.completedCounts) || {};
+  return Object.values(counts).reduce((sum, count) => sum + (Number.isInteger(count) ? count : 0), 0);
+}
+
+/** The distances whose best got faster, as { label: '5K', time: '20:41' } */
+function fasterBests(before, after) {
+  const was = (before && before.personalBests) || {};
+  return Object.entries(after.personalBests || {})
+    .filter(([key, pb]) => !was[key] || pb.normalized_time < was[key].normalized_time)
+    .map(([key, pb]) => ({ label: DISTANCE_LABELS[key] || key, time: pb.formatted_time }));
+}
+
+/** Whether the bests and counts are as stored, so there is nothing to save */
+function sameRunningData(stored, next) {
+  return Boolean(stored) &&
+    JSON.stringify(stored.personalBests) === JSON.stringify(next.personalBests) &&
+    JSON.stringify(stored.completedCounts) === JSON.stringify(next.completedCounts);
+}
+
+/**
+ * An in-character commit message for what changed. `lastSaid` is Alfred's
+ * last subject for Strava (his ledger keeps it), so he doesn't repeat a
+ * remark. Only called when something did change.
+ */
+function describeChange(before, after, lastSaid = '') {
+  const choice = { seed: `strava:${totalRuns(after)}:${after.lastUpdated || ''}`, lastSaid };
+
+  if (!before) {
+    return subject('🏃', 'The running log is filed', { ...choice, pool: REMARKS.filed });
+  }
+  const bests = fasterBests(before, after);
+  if (bests.length === 1) {
+    return subject('🏃', `New ${bests[0].label} best: ${bests[0].time}`, { ...choice, pool: REMARKS.newBest });
+  }
+  if (bests.length > 1) {
+    const named = bests.map(({ label, time }) => `${label} ${time}`);
+    return subject('🏃', `New bests: ${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}`, { ...choice, pool: REMARKS.newBest });
+  }
+  const runs = totalRuns(after) - totalRuns(before);
+  if (runs > 0) {
+    return subject('🏃', runs === 1 ? 'Run logged' : `${runs} runs logged`, { ...choice, pool: REMARKS.run });
+  }
+  return subject('🏃', 'The running log is updated', { ...choice, pool: REMARKS.updated });
+}
+
+// --- Main -----------------------------------------------------------------------------
+
+function readStored() {
+  try {
+    return JSON.parse(fs.readFileSync(DATA_PATH, 'utf8').replace(/^﻿/, ''));
+  } catch (e) {
+    return null; // first run
+  }
+}
+
+async function main() {
+  const credentials = {
+    clientId: process.env.STRAVA_CLIENT_ID,
+    clientSecret: process.env.STRAVA_CLIENT_SECRET,
+    refreshToken: process.env.STRAVA_REFRESH_TOKEN
+  };
+  if (!credentials.clientId || !credentials.clientSecret || !credentials.refreshToken) {
+    throw new NoRetryError('Missing required environment variables: STRAVA_CLIENT_ID, STRAVA_CLIENT_SECRET, STRAVA_REFRESH_TOKEN');
+  }
+
+  const stored = readStored();
+  const accessToken = await getAccessToken(credentials);
+  const activities = await fetchActivities(accessToken);
+
+  const personalBests = await findAllPersonalBests(activities, accessToken);
+  console.log('Counting completed distances...');
+  const completedCounts = countCompletedDistances(activities);
+
+  // The same data next time would fail the same way, so retrying won't help
+  if (!validatePRs(personalBests)) throw new NoRetryError('Not saving: some personal bests look invalid');
+
+  if (sameRunningData(stored, { personalBests, completedCounts })) {
+    console.log('The bests and counts are unchanged; nothing to save');
+    return;
+  }
+
+  // Anything else already in the file is kept
+  const next = { ...(stored || {}), personalBests, completedCounts, lastUpdated: new Date().toISOString() };
+  const message = describeChange(stored, next, lastSaid('strava'));
+
+  fs.writeFileSync(DATA_PATH, JSON.stringify(next, null, 2) + '\n');
+  console.log('Personal bests data updated successfully');
+  console.log(message);
+  if (process.env.GITHUB_OUTPUT) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `message=${message}\n`);
   }
 }
 
@@ -515,4 +616,14 @@ function validatePRs(personalBests) {
   return !hasInvalidPRs;
 }
 
-main();
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error.message);
+    process.exit(error instanceof NoRetryError ? NO_RETRY_EXIT_CODE : 1);
+  });
+}
+
+module.exports = {
+  NoRetryError, REMARKS, countCompletedDistances, describeChange, findCalculatedPersonalBests,
+  isRefusal, sameRunningData, stravaJson
+};

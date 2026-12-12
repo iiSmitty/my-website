@@ -16,6 +16,7 @@ Starts the repo's scheduled GitHub workflows on time. GitHub's own cron started 
 | 02:00 Mondays | `spotify-data-update.yml` |
 | 04:00 | `update-watching.yml` |
 | 08:00 | `update-sponsors.yml` |
+| 09:00, 21:00 | `update-strava-data.yml` |
 | 10:00, 14:00, 18:00 | `update-coffee-stats.yml`, with `scheduled=true` so the later two skip once the day's stats are in |
 | 19:00 | `quiet-week.yml` |
 

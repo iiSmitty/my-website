@@ -2,10 +2,10 @@
  * Alfred's ledger: what he remembers between commits, and the commit body he
  * writes from it.
  *
- * Each data workflow (coffee, watching, sponsors, spotify) commits as Alfred
+ * Each data workflow (coffee, watching, sponsors, spotify, strava) commits as Alfred
  * with a one-line subject. This adds a memory. Before committing, the workflow runs
  *
- *     node .github/scripts/ledger.js <coffee|watching|sponsors|spotify> "<subject>"
+ *     node .github/scripts/ledger.js <coffee|watching|sponsors|spotify|strava> "<subject>"
  *
  * which compares the data file at HEAD with the freshly fetched one, updates
  * data/ledger/<source>.json, and prints the full commit message: the subject,
@@ -33,6 +33,7 @@ const SOURCES = {
     watching: 'data/watching.json',
     sponsors: 'data/sponsors.json',
     spotify: 'data/spotify-data.json',
+    strava: 'data/strava-pbs.json',
 };
 
 const TIME_ZONE = 'Africa/Johannesburg';
@@ -45,6 +46,7 @@ const NO_COFFEE_DAYS = 7;        // the same quiet week as the site's PC Health
 const PACE_MIN_DAYS = 28;        // watch a show this long before forecasting it
 const PACE_MIN_EPISODES = 4;     // and see at least this much progress
 const REIGN_NOTE_DAYS = 21;      // a top artist this long gets a word each week
+const RUN_GAP_DAYS = 30;         // a run after this long without one gets mentioned
 const DATE_WITH_YEAR_DAYS = 300; // older than this, "March 2027" rather than "3 March"
 
 // --- small helpers ---
@@ -343,9 +345,49 @@ function recordSpotify(ledger, before, after, now) {
     return { remarks, trailers };
 }
 
+// --- strava ---
+
+const DISTANCE_LABELS = { '5k': '5K', '10k': '10K', half_marathon: 'half marathon', marathon: 'marathon' };
+
+/** "3 November", or "March 2027" when it's long ago */
+function sinceWhen(time, now) {
+    return now - time > DATE_WITH_YEAR_DAYS * DAY_MS ? monthAndYear(time) : dayAndMonth(time);
+}
+
+/**
+ * The Strava file is only written when the bests or the counts change. The
+ * subject already names a new best, so the remarks say how long the old one
+ * stood, and mention a return after a long spell without a change.
+ */
+function recordStrava(ledger, before, after, now) {
+    const remarks = [];
+    const was = (before && before.personalBests) || {};
+    const is = (after && after.personalBests) || {};
+
+    const lastChange = before ? timeOf(before.lastUpdated) : null;
+    if (lastChange !== null && now - lastChange >= RUN_GAP_DAYS * DAY_MS) {
+        remarks.push(`The first entry in the running log since ${sinceWhen(lastChange, now)}.`);
+    }
+
+    for (const [key, pb] of Object.entries(is)) {
+        const old = was[key];
+        const stood = old && timeOf(old.start_date);
+        if (pb && old && pb.normalized_time < old.normalized_time && stood !== null) {
+            remarks.push(`The old ${DISTANCE_LABELS[key] || key} best had stood since ${sinceWhen(stood, now)}.`);
+        }
+    }
+
+    const trailers = [];
+    const bests = Object.entries(is).filter(([, pb]) => pb && typeof pb.formatted_time === 'string');
+    if (bests.length) trailers.push(['Bests', bests.map(([key, pb]) => `${DISTANCE_LABELS[key] || key} ${pb.formatted_time}`).join(', ')]);
+    const counts = Object.entries((after && after.completedCounts) || {}).filter(([, count]) => isCount(count));
+    if (counts.length) trailers.push(['Runs', counts.map(([key, count]) => `${DISTANCE_LABELS[key] || key} ${count}`).join(', ')]);
+    return { remarks, trailers };
+}
+
 // --- the entry ---
 
-const RECORDERS = { coffee: recordCoffee, watching: recordWatching, sponsors: recordSponsors, spotify: recordSpotify };
+const RECORDERS = { coffee: recordCoffee, watching: recordWatching, sponsors: recordSponsors, spotify: recordSpotify, strava: recordStrava };
 
 /**
  * One entry in the ledger: the updated ledger and the full commit message.
@@ -442,4 +484,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { record, recordCoffee, recordWatching, recordSponsors, recordSpotify, composeMessage, emptyLedger, normalise, ordinal, monthKey };
+module.exports = { record, recordCoffee, recordWatching, recordSponsors, recordSpotify, recordStrava, composeMessage, emptyLedger, normalise, ordinal, monthKey };

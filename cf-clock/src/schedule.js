@@ -14,6 +14,9 @@ export const SCHEDULE = [
   { workflow: 'update-watching.yml', hours: [2] },
   // 08:00 SAST. Sponsors come rarely; once a day is plenty.
   { workflow: 'update-sponsors.yml', hours: [6] },
+  // 09:00 and 21:00 SAST, after a morning run or parkrun and after an evening
+  // one. A run with nothing new makes no commit.
+  { workflow: 'update-strava-data.yml', hours: [7, 19] },
   // 10:00 SAST, then 14:00 and 18:00 as backups. `scheduled` makes the
   // backups skip once the day's stats are in, as a manual run never does.
   { workflow: 'update-coffee-stats.yml', hours: [8, 12, 16], inputs: { scheduled: 'true' } },
