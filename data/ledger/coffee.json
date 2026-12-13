@@ -1,5 +1,5 @@
 {
-  "entries": 17,
+  "entries": 18,
   "visitsByMonth": {
     "2025-08": 3,
     "2025-09": 2,
@@ -13,10 +13,13 @@
     "2026-08": 4,
     "2026-09": 3,
     "2026-10": 2,
-    "2026-11": 1
+    "2026-11": 1,
+    "2026-12": 1
   },
   "longestGap": {
     "days": 88,
     "endedAt": "2025-12-24T08:19:34.000Z"
-  }
+  },
+  "lastSubject": "☕ Free coffee #32 redeemed. On the house, sir.",
+  "lastEntryAt": "2026-12-13T12:00:23.534Z"
 }
