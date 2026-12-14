@@ -24,24 +24,24 @@
       "url": "https://open.spotify.com/artist/4uOFEWy9mIcvQbr03IbPcL"
     },
     {
+      "name": "Our Last Night",
+      "image": "https://i.scdn.co/image/ab6761610000e5eb9d23c75528e428dd6e188666",
+      "genres": [
+        "post-hardcore"
+      ],
+      "popularity": 65,
+      "uri": "spotify:artist:00YTqRClk82aMchQQpYMd5",
+      "url": "https://open.spotify.com/artist/00YTqRClk82aMchQQpYMd5"
+    },
+    {
       "name": "Die Heuwels Fantasties",
       "image": "https://i.scdn.co/image/ab6761610000e5eb8c23dc2c6245332f29331f32",
       "genres": [
         "afrikaans pop"
       ],
-      "popularity": 49,
+      "popularity": 48,
       "uri": "spotify:artist:0FrkoXLOCHCWfMXw10Apxb",
       "url": "https://open.spotify.com/artist/0FrkoXLOCHCWfMXw10Apxb"
-    },
-    {
-      "name": "Kurt Darren",
-      "image": "https://i.scdn.co/image/ab6761610000e5eb08f9d4ab0417e503f61c5744",
-      "genres": [
-        "afrikaans pop"
-      ],
-      "popularity": 48,
-      "uri": "spotify:artist:3fFoaTI85WuaVkSMUxeYRd",
-      "url": "https://open.spotify.com/artist/3fFoaTI85WuaVkSMUxeYRd"
     },
     {
       "name": "Die Piesangskille",
@@ -76,14 +76,54 @@
       "url": "https://open.spotify.com/track/4poZabWtPpWp5CL2r3rbxg"
     },
     {
-      "name": "Mighty To Save",
-      "artist": "Seventh Day Slumber",
-      "album": "Take Everything",
-      "albumImage": "https://i.scdn.co/image/ab67616d0000b273a4dc2e03e08a5b22867f6940",
-      "duration": "4:01",
-      "popularity": 36,
-      "uri": "spotify:track:0Hw9aocqrEwTepprJrmE3q",
-      "url": "https://open.spotify.com/track/0Hw9aocqrEwTepprJrmE3q"
+      "name": "Pyro",
+      "artist": "Tasché, Richard Onraet",
+      "album": "Acoustic Sessions",
+      "albumImage": "https://i.scdn.co/image/ab67616d0000b2739f5c0b1bc26f61a02179b4ea",
+      "duration": "3:57",
+      "popularity": 17,
+      "uri": "spotify:track:0rhKwKECyPBsRZLAp9HToC",
+      "url": "https://open.spotify.com/track/0rhKwKECyPBsRZLAp9HToC"
+    },
+    {
+      "name": "Ek Val",
+      "artist": "Die Piesangskille",
+      "album": "Ek Val",
+      "albumImage": "https://i.scdn.co/image/ab67616d0000b27336238b48867d8c22c84a1634",
+      "duration": "2:58",
+      "popularity": 43,
+      "uri": "spotify:track:3TRXjj5LyijhaeJOcZ3xig",
+      "url": "https://open.spotify.com/track/3TRXjj5LyijhaeJOcZ3xig"
+    },
+    {
+      "name": "Doesn't He (Deserve It All)",
+      "artist": "Chris Tomlin",
+      "album": "Doesn't He (Deserve It All)",
+      "albumImage": "https://i.scdn.co/image/ab67616d0000b273e5e4f842269136477549c1ea",
+      "duration": "3:32",
+      "popularity": 52,
+      "uri": "spotify:track:037Q5ln2i35q79Ugfz9R5v",
+      "url": "https://open.spotify.com/track/037Q5ln2i35q79Ugfz9R5v"
+    },
+    {
+      "name": "If It Makes You Happy",
+      "artist": "Our Last Night",
+      "album": "Covers Only, Vol. 2",
+      "albumImage": "https://i.scdn.co/image/ab67616d0000b27383c41e0710ae43affeb7d4ef",
+      "duration": "4:15",
+      "popularity": 46,
+      "uri": "spotify:track:3FdLdLZOm86Zt9XVHznr8d",
+      "url": "https://open.spotify.com/track/3FdLdLZOm86Zt9XVHznr8d"
+    },
+    {
+      "name": "Tear Down The Dark",
+      "artist": "Manafest",
+      "album": "Sleep Walker Awake",
+      "albumImage": "https://i.scdn.co/image/ab67616d0000b273b64aa0297a0d6801516c3d71",
+      "duration": "2:41",
+      "popularity": 23,
+      "uri": "spotify:track:3XteTBtfTxuxtKMrDAqtIO",
+      "url": "https://open.spotify.com/track/3XteTBtfTxuxtKMrDAqtIO"
     },
     {
       "name": "Toxic Lullabies",
@@ -91,7 +131,7 @@
       "album": "Harsh Realities",
       "albumImage": "https://i.scdn.co/image/ab67616d0000b2735e7e91227b06da702927a7fe",
       "duration": "4:36",
-      "popularity": 33,
+      "popularity": 32,
       "uri": "spotify:track:3e9pqJH3QMX7G7ZM6ZYaoZ",
       "url": "https://open.spotify.com/track/3e9pqJH3QMX7G7ZM6ZYaoZ"
     },
@@ -114,47 +154,7 @@
       "popularity": 67,
       "uri": "spotify:track:0USK9GYk8n1FQg5rUTWadD",
       "url": "https://open.spotify.com/track/0USK9GYk8n1FQg5rUTWadD"
-    },
-    {
-      "name": "No Smoke",
-      "artist": "Emerson Day",
-      "album": "No Smoke",
-      "albumImage": "https://i.scdn.co/image/ab67616d0000b273ff9a8bd1a6f8184179e3331b",
-      "duration": "2:59",
-      "popularity": 57,
-      "uri": "spotify:track:0iSgWnJlkOTMLrascid8pc",
-      "url": "https://open.spotify.com/track/0iSgWnJlkOTMLrascid8pc"
-    },
-    {
-      "name": "Pyro",
-      "artist": "Tasché, Richard Onraet",
-      "album": "Acoustic Sessions",
-      "albumImage": "https://i.scdn.co/image/ab67616d0000b2739f5c0b1bc26f61a02179b4ea",
-      "duration": "3:57",
-      "popularity": 17,
-      "uri": "spotify:track:0rhKwKECyPBsRZLAp9HToC",
-      "url": "https://open.spotify.com/track/0rhKwKECyPBsRZLAp9HToC"
-    },
-    {
-      "name": "Die Reënmasjien",
-      "artist": "Spoegwolf",
-      "album": "Kleiner",
-      "albumImage": "https://i.scdn.co/image/ab67616d0000b273b745d888656e40d7a842e342",
-      "duration": "3:13",
-      "popularity": 42,
-      "uri": "spotify:track:15zECs6Gbi1MFSKdxEUZ1F",
-      "url": "https://open.spotify.com/track/15zECs6Gbi1MFSKdxEUZ1F"
-    },
-    {
-      "name": "Rahama - Live",
-      "artist": "kaestrings",
-      "album": "Rahama (Live)",
-      "albumImage": "https://i.scdn.co/image/ab67616d0000b273db597246fe771f1b9ed6151f",
-      "duration": "9:56",
-      "popularity": 65,
-      "uri": "spotify:track:1I28E4ZdC6xaCoxuBMYRMX",
-      "url": "https://open.spotify.com/track/1I28E4ZdC6xaCoxuBMYRMX"
     }
   ],
-  "lastUpdated": "2026-12-07T00:00:49.354Z"
+  "lastUpdated": "2026-12-14T00:00:48.723Z"
 }
