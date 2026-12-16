@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-11T02:00:17.241Z",
+  "lastUpdated": "2026-12-16T02:00:18.654Z",
   "inProgress": [
     {
       "title": "House",
@@ -38,6 +38,26 @@
   },
   "movies": [
     {
+      "title": "The Holiday",
+      "year": 2006,
+      "traktId": 1037,
+      "tmdbId": 1581,
+      "slug": "the-holiday-2006",
+      "runtime": 136,
+      "poster": "/h1ITOpvJN3Tw4Sy60w2QTfYMvdd.jpg",
+      "watchedAt": "2026-12-14T18:00:00.000Z"
+    },
+    {
+      "title": "Sleepless in Seattle",
+      "year": 1993,
+      "traktId": 701,
+      "tmdbId": 858,
+      "slug": "sleepless-in-seattle-1993",
+      "runtime": 105,
+      "poster": "/jAXfku1u1uaLGh4cUmK0ESf1pPu.jpg",
+      "watchedAt": "2026-12-11T18:00:00.000Z"
+    },
+    {
       "title": "You've Got Mail",
       "year": 1998,
       "traktId": 4773,
@@ -46,26 +66,6 @@
       "runtime": 119,
       "poster": "/rJLUSpmdxSMqqEsyzeCni3vy1ca.jpg",
       "watchedAt": "2026-12-07T18:00:00.000Z"
-    },
-    {
-      "title": "Mr. Magoo",
-      "year": 1997,
-      "traktId": 4725,
-      "tmdbId": 9438,
-      "slug": "mr-magoo-1997",
-      "runtime": 87,
-      "poster": "/po5CfSBmmATuCNIt7M1G7xOPuUK.jpg",
-      "watchedAt": "2026-11-27T18:00:00.000Z"
-    },
-    {
-      "title": "Addams Family Values",
-      "year": 1993,
-      "traktId": 1842,
-      "tmdbId": 2758,
-      "slug": "addams-family-values-1993",
-      "runtime": 94,
-      "poster": "/sdxT2VjVSx9DRicwnuECUdBHeE7.jpg",
-      "watchedAt": "2026-09-30T19:00:00.000Z"
     }
   ]
 }
