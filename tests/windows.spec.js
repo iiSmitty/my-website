@@ -278,7 +278,7 @@ test.describe('desktop', () => {
             await boot(page);
             const bar = await page.getByRole('region', { name: 'Taskbar' }).boundingBox();
             const icons = await page.locator('.desktop-icon').evaluateAll(all => all.map(icon => icon.getBoundingClientRect().bottom));
-            expect(icons).toHaveLength(9);
+            expect(icons).toHaveLength(10);
             icons.forEach(bottom => expect(bottom).toBeLessThanOrEqual(bar.y));
         });
     });

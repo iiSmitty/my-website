@@ -979,7 +979,8 @@ body.startup {
 /* Additional Windows 95 Styling for Strava PBs */
 .pb-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    /* auto-fit, so the cards share the whole row however wide it is */
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 16px;
     margin-top: 20px;
 }
@@ -1116,7 +1117,8 @@ body.startup {
 /* Stats grid to hold counter cards */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    /* auto-fit, so the cards share the whole row however wide it is */
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 16px;
     padding: 16px;
 }
@@ -1467,6 +1469,28 @@ body.startup {
     vertical-align: -3px;
 }
 
+/* Strava's own logo */
+.StravaIcon_32x32 {
+    width: 32px;
+    height: 32px;
+    background-image: url(/icons/strava.svg);
+    display: inline-block;
+    margin-bottom: 4px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    filter: drop-shadow(1px 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+.StravaIcon_16x16 {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    background: url(/icons/strava.svg) no-repeat center / 16px 16px;
+    vertical-align: -3px;
+}
+
 /* Small icons, for title bars, taskbar buttons and the Start menu */
 .ComputerIcon_16x16,
 .GitHubIcon_16x16,
@@ -1725,7 +1749,14 @@ body.startup {
     left: 110px;
 }
 
-/* Experience desktop window: a frame around /experience?embed */
+#stravaWindow {
+    position: fixed;
+    top: 60px;
+    left: 140px;
+}
+
+/* A desktop window that frames one of the site's own pages: Experience and
+   Strava (framed-windows.js) */
 .xp-desktop-window {
     display: flex;
     flex-direction: column;
@@ -1753,6 +1784,25 @@ body.startup {
    mousemove events and the window would stick */
 .win95-window.is-dragging iframe {
     pointer-events: none;
+}
+
+/* The page inside it (?embed). The window has its own title bar, and the page's
+   menu and status bar would just repeat the home page's. */
+.is-embedded body {
+    padding: 0;
+    background-color: #c0c0c0;
+}
+
+.is-embedded .win95-title-bar,
+.is-embedded .win95-menu-bar,
+.is-embedded .win95-status-bar {
+    display: none;
+}
+
+.is-embedded .win95-container {
+    max-width: none;
+    border: none;
+    box-shadow: none;
 }
 
 /* Desktop Icons */

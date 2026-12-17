@@ -108,7 +108,7 @@ test.describe('desktop', () => {
             await expect(openDropdown(page)).toHaveCount(0);
         });
 
-        test('File > Work Experience goes there, and LinkedIn opens in a new tab', async ({ page, context }) => {
+        test('File > Work Experience and Strava PBs open their windows, and LinkedIn opens in a new tab', async ({ page, context }) => {
             await context.route('https://www.linkedin.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>LinkedIn</title>' }));
             await menu(page, 'File').click();
             const [linkedIn] = await Promise.all([
@@ -120,7 +120,12 @@ test.describe('desktop', () => {
 
             await menu(page, 'File').click();
             await dropdownItems(page).filter({ hasText: 'Work Experience' }).click();
-            await expect(page).toHaveURL(/\/experience$/);
+            await expect(page.locator('#experienceWindow')).toBeVisible();
+
+            await page.keyboard.press('Alt+f');
+            await page.keyboard.press('s');
+            await expect(page.locator('#stravaWindow')).toBeVisible();
+            await expect(page).toHaveURL('http://localhost:3000/');
         });
 
         test('the status bar', async ({ page }) => {
@@ -137,6 +142,13 @@ test.describe('desktop', () => {
             await expect(statusBar.locator('.faith-message a')).toHaveText('Discover His Love');
             await expect(statusBar.locator('.faith-message a')).toHaveAttribute('href', 'https://www.bible.com/');
         });
+    });
+
+    test('on another page, File > Work Experience goes to the page', async ({ page }) => {
+        await page.goto('/strava-pbs', FROM_THE_SITE);
+        await menu(page, 'File').click();
+        await dropdownItems(page).filter({ hasText: 'Work Experience' }).click();
+        await expect(page).toHaveURL(/\/experience$/);
     });
 
     test('the Experience page offers Print / Save as PDF', async ({ page }) => {

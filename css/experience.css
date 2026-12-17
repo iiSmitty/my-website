@@ -452,35 +452,17 @@
 
 /* ===== Embedded (experience?embed, inside the home page's desktop window) ===== */
 
-.xp-embedded body {
-    padding: 0;
-    background-color: #c0c0c0;
-}
-
-/* The host window has its own title bar; the page's menu and status bar
-   would just repeat the home page's */
-.xp-embedded .win95-title-bar,
-.xp-embedded .win95-menu-bar,
-.xp-embedded .win95-status-bar {
-    display: none;
-}
-
-.xp-embedded .xp-window {
-    max-width: none;
-    border: none;
-    box-shadow: none;
-}
-
+/* What every embedded page leaves off is in styles.css (.is-embedded) */
 @media screen and (min-width: 720px) {
     /* Fill the frame: toolbar, explorer, status bar. !important because
        startup.js reveals the container with an inline display: block. */
-    .xp-embedded .xp-window.xp-ready {
+    .is-embedded .xp-window.xp-ready {
         display: grid !important;
         grid-template-rows: auto minmax(0, 1fr) auto;
         height: 100vh;
     }
 
-    .xp-embedded .xp-ready .xp-explorer {
+    .is-embedded .xp-ready .xp-explorer {
         height: auto;
         min-height: 0;
     }

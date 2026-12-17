@@ -50,7 +50,7 @@ const TASKMGR_PROCESSES = {
     },
     'update-strava-data.yml': {
         image: 'STRAVA.EXE',
-        description: 'Fetched my running PBs from Strava. Retired: it only runs when started by hand.'
+        description: 'Every morning and evening, reads my runs from Strava, for the personal bests and race counts in the Strava window.'
     }
 };
 

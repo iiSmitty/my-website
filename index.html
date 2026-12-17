@@ -94,6 +94,10 @@
         <span>Experience</span>
     </div>
     <div class="desktop-icon">
+        <span class="StravaIcon_32x32"></span>
+        <span>Strava</span>
+    </div>
+    <div class="desktop-icon">
         <span class="SlackIcon_32x32"></span>
         <span>Dev Community</span>
     </div>
@@ -650,7 +654,8 @@
                 <div class="tech-item-details">Wireless, Programmable</div>
             </div>
 
-            <div class="tech-item" onclick="selectTechItem(this)">
+            <div class="tech-item" onclick="selectTechItem(this)" ondblclick="openStravaWindow({ devices: true })"
+                 title="Double-click for the Garmins before it">
                 <div class="tech-item-name">
                     Garmin Instinct 2X Solar
                 </div>
@@ -699,6 +704,23 @@
         </div>
     </div>
     <iframe id="experienceFrame" title="Work experience" data-src="experience?embed"></iframe>
+</div>
+
+<!-- Strava Window: hosts /strava-pbs the same way -->
+<div class="win95-window xp-desktop-window" id="stravaWindow" hidden>
+    <div class="win95-title-bar" id="stravaTitleBar">
+        <div class="win95-title">
+            <span class="StravaIcon_16x16"></span>
+            Strava
+        </div>
+        <div class="win95-buttons">
+            <button class="win95-button win95-minimize">_</button>
+            <button class="win95-button win95-maximize">□</button>
+            <button class="win95-button win95-close" onclick="closeStravaWindow()"
+                    aria-label="Close">×</button>
+        </div>
+    </div>
+    <iframe id="stravaFrame" title="Strava personal bests and Garmin devices" data-src="strava-pbs?embed"></iframe>
 </div>
 
 <!-- Spotify Window -->
@@ -898,7 +920,7 @@
 <script defer src="js/spotify.min.js"></script>
 <script defer src="js/github-installer.min.js"></script>
 <script defer src="js/slack.min.js"></script>
-<script defer src="js/experience-window.min.js"></script>
+<script defer src="js/framed-windows.min.js"></script>
 <script defer src="js/what-i-do.min.js"></script>
 <script defer src="js/site-help.min.js"></script>
 <!-- After desktop.js, which shows the desktop icons: this removes them on

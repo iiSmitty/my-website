@@ -90,7 +90,6 @@ function displayPersonalBests(personalBests) {
     // Create Windows 95 style boxes for each PB
     sortedDistances.forEach(distance => {
         const pb = personalBests[distance];
-        const date = new Date(pb.start_date);
 
         const pbBox = document.createElement('div');
         pbBox.className = 'pb-box';
@@ -105,10 +104,13 @@ function displayPersonalBests(personalBests) {
                         <span>Pace:</span> <strong>${pb.formatted_pace}</strong>
                     </li>
                     <li>
-                        <span>Date:</span> <strong>${date.toLocaleDateString()}</strong>
+                        <span>Date:</span> <strong>${formatDate(pb.start_date)}</strong>
                     </li>
                     <li>
                         <span>Activity:</span> <strong>${pb.name}</strong>
+                    </li>
+                    <li>
+                        <span>Watch:</span> <strong>${garminWornAt(pb.start_date).name.replace('Garmin ', '')}</strong>
                     </li>
                 </ul>
                 <div class="button-container">
@@ -185,6 +187,7 @@ async function loadAndDisplayStravaData() {
         // Display personal bests
         if (personalBests) {
             displayPersonalBests(personalBests);
+            setGarminPersonalBests(personalBests);
         }
 
         // Display distance counters

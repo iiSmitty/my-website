@@ -1,0 +1,324 @@
+/* ==================================
+   Strava page (strava-pbs.html): its two tabs, and the Devices tab, styled on
+   Windows 95's Device Manager. The personal bests are in styles.css.
+   ================================== */
+
+.strava-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.strava-tabs {
+    display: flex;
+}
+
+.strava-tab {
+    position: relative;
+    margin-right: -1px;
+    padding: 4px 12px 3px;
+    border: 1px solid;
+    border-color: #ffffff #404040 transparent #ffffff;
+    border-bottom: none;
+    border-radius: 3px 3px 0 0;
+    background-color: #c0c0c0;
+    font: inherit;
+    font-size: 12px;
+    color: #000000;
+    cursor: pointer;
+}
+
+/* The selected tab stands taller and joins the sheet below it */
+.strava-tab[aria-selected="true"] {
+    z-index: 1;
+    margin: -2px -2px -1px;
+    padding: 5px 14px 5px;
+}
+
+/* The first one keeps its left edge in line with the sheet's */
+.strava-tab:first-child[aria-selected="true"] {
+    margin-left: 0;
+    padding-left: 12px;
+}
+
+.strava-tab:focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: -4px;
+}
+
+.strava-sheet {
+    padding: 12px;
+    border: 1px solid;
+    border-color: #ffffff #404040 #404040 #ffffff;
+}
+
+.back-to-desktop {
+    margin-bottom: 6px;
+    font-size: 12px;
+    color: #000000;
+    text-decoration: none;
+}
+
+/* In the desktop window, the desktop is right there, and the page is as tall
+   as it needs to be: the frame scrolls it */
+.is-embedded .back-to-desktop {
+    display: none;
+}
+
+.is-embedded .win95-content {
+    max-height: none;
+    overflow: visible;
+}
+
+/* ----- Device Manager ----- */
+
+.device-manager {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    font-size: 12px;
+}
+
+/* A sunken white list box */
+.device-tree {
+    padding: 6px 4px;
+    background-color: #ffffff;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    box-shadow: inset 1px 1px #000000, inset -1px -1px #c0c0c0;
+}
+
+.device-tree:focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: 2px;
+}
+
+.device-group + .device-group {
+    margin-top: 8px;
+}
+
+.device-group-name {
+    padding: 2px 4px;
+    font-weight: bold;
+}
+
+/* Hung from the group's name by a dotted line, like the real one */
+.device-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: 10px;
+    padding: 3px 4px 3px 12px;
+    background: repeating-linear-gradient(to bottom, #808080 0 1px, transparent 1px 2px) 0 0 / 1px 100% no-repeat;
+    cursor: pointer;
+}
+
+.device-item.is-disconnected {
+    color: #595959;
+}
+
+.device-name {
+    padding: 1px 3px;
+}
+
+.device-item[aria-selected="true"] .device-name {
+    background-color: #000080;
+    color: #ffffff;
+}
+
+.device-icon {
+    position: relative;
+    flex: 0 0 16px;
+    height: 16px;
+    background: url(/icons/watch-16.svg) no-repeat center;
+}
+
+.is-disconnected .device-icon {
+    filter: grayscale(1);
+    opacity: 0.6;
+}
+
+.is-display .device-icon {
+    background: url(/icons/computer.ico) no-repeat center / 16px 16px;
+}
+
+/* Device Manager's yellow exclamation mark */
+.has-problem .device-icon::after {
+    content: "!";
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    width: 10px;
+    height: 10px;
+    border: 1px solid #000000;
+    border-radius: 50%;
+    background-color: #ffff00;
+    color: #000000;
+    font: bold 9px/10px Arial, sans-serif;
+    text-align: center;
+}
+
+.device-manager h2 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    text-align: left;
+}
+
+.device-sheet {
+    display: flex;
+    gap: 14px;
+}
+
+.device-figure {
+    flex: 0 0 auto;
+    margin: 0;
+    text-align: center;
+}
+
+.device-figure figcaption,
+.device-small {
+    font-size: 11px;
+    color: #404040;
+}
+
+.device-figure figcaption {
+    margin-top: 6px;
+}
+
+/* Drawn at 112 x 140 and scaled by whole pixels, so it stays sharp */
+.device-drawing {
+    width: 224px;
+    height: 280px;
+    image-rendering: pixelated;
+}
+
+.device-about {
+    flex: 1;
+    min-width: 0;
+}
+
+.device-fields {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 4px 8px;
+    margin: 0 0 10px;
+}
+
+.device-fields dt,
+.device-fields dd {
+    margin: 0;
+}
+
+/* Win95 GroupBox: an etched line the legend sits in */
+.device-box {
+    min-width: 0;
+    margin: 0 0 10px;
+    padding: 4px 10px 8px;
+    border: 2px groove #c0c0c0;
+}
+
+.device-box legend {
+    padding: 0 3px;
+}
+
+.device-box p {
+    margin: 4px 0 0;
+    line-height: 1.5;
+}
+
+.device-footnote {
+    margin: 10px 0 0;
+    font-size: 12px;
+}
+
+/* ----- MIP against AMOLED ----- */
+
+.display-scene {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 10px 6px;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    transition: background-color 0.3s;
+}
+
+.display-scene figure {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    text-align: center;
+}
+
+.display-scene figcaption,
+.display-scene p {
+    max-width: 224px;
+    margin: 0 auto;
+    padding: 2px 4px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+}
+
+.display-scene figcaption {
+    margin-top: 6px;
+    font-weight: bold;
+}
+
+.display-light {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 8px;
+}
+
+.display-light input {
+    flex: 1;
+    min-width: 0;
+}
+
+.display-light output {
+    flex: 0 0 110px;
+}
+
+.display-battery {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 4px 8px;
+    margin: 4px 0;
+}
+
+.display-battery dt,
+.display-battery dd {
+    margin: 0;
+}
+
+.display-battery dd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52px;
+    gap: 8px;
+}
+
+.display-bar {
+    height: 14px;
+    background: repeating-linear-gradient(to right, #000080 0 8px, transparent 8px 10px);
+}
+
+@media screen and (max-width: 760px) {
+    .device-manager {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media screen and (max-width: 560px) {
+    .device-sheet {
+        flex-direction: column;
+    }
+
+    /* Two watches side by side on a phone, at the size they're drawn */
+    .display-scene .device-drawing {
+        width: 112px;
+        height: 140px;
+    }
+}

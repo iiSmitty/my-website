@@ -18,8 +18,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 accessKey: 'F',
                 dropdown: [
                     { text: 'Home', accessKey: 'H', link: './', pages: ['', 'index', 'home'] },
-                    { text: 'Work Experience', accessKey: 'W', link: './experience', pages: ['experience'] },
-                    { text: 'Strava PBs', accessKey: 'S', link: './strava-pbs', pages: ['strava-pbs'] },
+                    { text: 'Work Experience', accessKey: 'W', link: './experience', pages: ['experience'], openWindow: 'openExperienceWindow' },
+                    { text: 'Strava PBs', accessKey: 'S', link: './strava-pbs', pages: ['strava-pbs'], openWindow: 'openStravaWindow' },
                     { text: 'LinkedIn Profile', accessKey: 'L', link: 'https://www.linkedin.com/in/andrezsmit/', target: '_blank'},
                     // Only offered where the page has a print stylesheet worth saving as a PDF
                     { text: 'Print / Save as PDF', accessKey: 'P', action: 'print', onlyOn: ['experience'] },
@@ -128,6 +128,10 @@ document.addEventListener('DOMContentLoaded', function() {
             showClosingDialog();
         } else if (dropdownItem.target === '_blank') {
             window.open(dropdownItem.link, '_blank');
+        } else if (dropdownItem.openWindow && typeof window[dropdownItem.openWindow] === 'function' && !isTouchDevice()) {
+            // On the home page's desktop it's a window (framed-windows.js).
+            // Other pages and touch devices go to the page itself.
+            window[dropdownItem.openWindow]();
         } else {
             window.location.href = dropdownItem.link;
         }

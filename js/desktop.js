@@ -15,6 +15,8 @@ const DESKTOP_PROGRAMS = [
     // What I'm watching (watching.js)
     { name: 'Videos', desktopIcon: 'VideosIcon_32x32', icon: 'VideosIcon_16x16', open: () => openVideosWindow() },
     { name: 'Experience', desktopIcon: 'BriefcaseIcon_32x32', icon: 'BriefcaseIcon_16x16', open: () => openExperienceWindow() },
+    // Running PBs, and every Garmin I've had
+    { name: 'Strava', desktopIcon: 'StravaIcon_32x32', icon: 'StravaIcon_16x16', open: () => openStravaWindow() },
     { name: 'Dev Community', desktopIcon: 'SlackIcon_32x32', icon: 'SlackIcon_16x16', open: () => openSlackInviteWindow() },
     // Something from 2014 is still in the Recycle Bin, and so is a coffee
     // routine (recycle-bin.js). It's an easter egg, so the Start menu doesn't

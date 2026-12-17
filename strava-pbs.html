@@ -4,7 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Strava PBs</title>
+    <!-- Opened from the home page's Strava desktop icon, this page runs inside a
+         desktop window that supplies the title bar; set before first paint -->
+    <script>
+        if (new URLSearchParams(location.search).has('embed')) {
+            document.documentElement.classList.add('is-embedded');
+        }
+    </script>
     <link rel="stylesheet" href="css/styles.min.css">
+    <link rel="stylesheet" href="css/strava.min.css">
     <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
 <body>
@@ -32,29 +40,48 @@
 
     <!-- Content Area -->
     <div class="win95-content">
-        <div class="marquee">
-            <span class="blink">&#9733;</span> My Running Personal Bests <span class="blink">&#9733;</span>
+        <div class="strava-top">
+            <div class="strava-tabs" role="tablist" aria-label="Strava">
+                <button class="strava-tab" type="button" role="tab" id="tabBests" aria-controls="panelBests">Personal Bests</button>
+                <button class="strava-tab" type="button" role="tab" id="tabDevices" aria-controls="panelDevices">Devices</button>
+            </div>
+            <a href="./" class="win95-btn back-to-desktop">Back to desktop</a>
         </div>
 
-        <h1>Powered by Strava API</h1>
+        <div class="strava-sheet" role="tabpanel" id="panelBests" aria-labelledby="tabBests">
+            <div class="marquee">
+                <span class="blink">&#9733;</span> My Running Personal Bests <span class="blink">&#9733;</span>
+            </div>
 
-        <div id="lastUpdated" class="refresh-time">
-            <span class="sync-indicator"></span>
-            <span class="sync-text-content"></span>
+            <h1>Powered by Strava API</h1>
+
+            <div id="lastUpdated" class="refresh-time">
+                <span class="sync-indicator"></span>
+                <span class="sync-text-content"></span>
+            </div>
+
+            <div id="loading" class="win95-box loading-box">
+                <div class="win95-spinner"></div>
+                <p>Loading personal bests...</p>
+            </div>
+
+            <div class="pb-container" id="pbCards">
+                <!-- PB cards will be generated here -->
+            </div>
+
+            <!-- Running Stats Section -->
+            <div class="stats-container" id="statsContainer">
+                <!-- Stats will be generated here -->
+            </div>
         </div>
 
-        <div id="loading" class="win95-box loading-box">
-            <div class="win95-spinner"></div>
-            <p>Loading personal bests...</p>
-        </div>
-
-        <div class="pb-container" id="pbCards">
-            <!-- PB cards will be generated here -->
-        </div>
-
-        <!-- Running Stats Section -->
-        <div class="stats-container" id="statsContainer">
-            <!-- Stats will be generated here -->
+        <!-- Every Garmin I've had (garmin-devices.js) -->
+        <div class="strava-sheet" role="tabpanel" id="panelDevices" aria-labelledby="tabDevices" hidden>
+            <div class="device-manager">
+                <div class="device-tree" id="deviceTree" role="listbox" aria-label="Devices" tabindex="0"></div>
+                <div id="deviceProperties"></div>
+            </div>
+            <p class="device-footnote">All of them were bought second-hand. I don't think the full retail price is worth it.</p>
         </div>
 
         <!-- Status Bar -->
@@ -65,6 +92,8 @@
 </div>
 
 <!-- Reference to external JS file -->
+<script src="js/garmin-drawings.min.js"></script>
+<script src="js/garmin-devices.min.js"></script>
 <script src="js/strava-pbs.min.js"></script>
 </body>
 </html>
