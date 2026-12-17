@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-16T02:00:18.654Z",
+  "lastUpdated": "2026-12-17T02:00:55.134Z",
   "inProgress": [
     {
       "title": "House",
@@ -38,6 +38,16 @@
   },
   "movies": [
     {
+      "title": "Jingle All the Way",
+      "year": 1996,
+      "traktId": 4579,
+      "tmdbId": 9279,
+      "slug": "jingle-all-the-way-1996",
+      "runtime": 89,
+      "poster": "/vhdLrQ3P2JxlxsTREUsr2nbtnjS.jpg",
+      "watchedAt": "2026-12-15T18:00:00.000Z"
+    },
+    {
       "title": "The Holiday",
       "year": 2006,
       "traktId": 1037,
@@ -56,16 +66,6 @@
       "runtime": 105,
       "poster": "/jAXfku1u1uaLGh4cUmK0ESf1pPu.jpg",
       "watchedAt": "2026-12-11T18:00:00.000Z"
-    },
-    {
-      "title": "You've Got Mail",
-      "year": 1998,
-      "traktId": 4773,
-      "tmdbId": 9489,
-      "slug": "you-ve-got-mail-1998",
-      "runtime": 119,
-      "poster": "/rJLUSpmdxSMqqEsyzeCni3vy1ca.jpg",
-      "watchedAt": "2026-12-07T18:00:00.000Z"
     }
   ]
 }
