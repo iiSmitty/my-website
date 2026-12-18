@@ -185,4 +185,28 @@ test.describe('phone', () => {
             expect(await content.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(0);
         }
     });
+
+    test('Back to desktop is a third tab, the three fill the row, and it works by touch', async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 720 });
+        await page.goto('/strava-pbs', FROM_THE_SITE);
+        const back = page.getByRole('link', { name: 'Back to desktop' });
+        const lines = (locator) => locator.evaluate(element => {
+            const text = document.createRange();
+            text.selectNodeContents(element);
+            return text.getClientRects().length;
+        });
+        for (const label of [back, ...await page.getByRole('tab').all()]) {
+            expect(await lines(label)).toBe(1);
+        }
+        // They stand on the sheet, and reach its right edge
+        const sheet = await page.locator('#panelBests').boundingBox();
+        const tabs = await page.getByRole('tablist').boundingBox();
+        const button = await back.boundingBox();
+        expect(Math.abs(button.y + button.height - sheet.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(tabs.y + tabs.height - sheet.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(button.x + button.width - (sheet.x + sheet.width))).toBeLessThanOrEqual(1);
+
+        await back.tap();
+        await expect(page).toHaveURL('http://localhost:3000/');
+    });
 });

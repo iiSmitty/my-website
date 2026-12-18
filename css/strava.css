@@ -3,18 +3,19 @@
    Windows 95's Device Manager. The personal bests are in styles.css.
    ================================== */
 
+/* Back to desktop is a third tab beside the other two: a link, so it isn't
+   in the tablist, but it looks like a tab that isn't selected */
 .strava-top {
     display: flex;
-    justify-content: space-between;
     align-items: flex-end;
-    gap: 8px;
 }
 
 .strava-tabs {
     display: flex;
 }
 
-.strava-tab {
+.strava-tab,
+.strava-top .back-to-desktop {
     position: relative;
     margin-right: -1px;
     padding: 4px 12px 3px;
@@ -26,6 +27,7 @@
     font: inherit;
     font-size: 12px;
     color: #000000;
+    white-space: nowrap;
     cursor: pointer;
 }
 
@@ -42,7 +44,8 @@
     padding-left: 12px;
 }
 
-.strava-tab:focus-visible {
+.strava-tab:focus-visible,
+.strava-top .back-to-desktop:focus-visible {
     outline: 1px dotted #000000;
     outline-offset: -4px;
 }
@@ -53,11 +56,52 @@
     border-color: #ffffff #404040 #404040 #ffffff;
 }
 
-.back-to-desktop {
-    margin-bottom: 6px;
-    font-size: 12px;
-    color: #000000;
+/* Specific enough to outrank a:visited and a:hover. The last one, so it ends
+   in line with the sheet's right edge. */
+.strava-top .back-to-desktop {
+    margin-right: 0;
     text-decoration: none;
+}
+
+/* On a phone the three tabs fill the row, out to the sheet's right edge: each
+   gets an equal share of the room left over. Windows 95 kept a single row of
+   tabs at their labels' width, as the page still does on a wider screen. */
+@media screen and (max-width: 480px) {
+    .strava-tabs {
+        flex: 2 1 auto;
+    }
+
+    .strava-tab,
+    .strava-top .back-to-desktop {
+        flex: 1 1 auto;
+        text-align: center;
+    }
+}
+
+/* All three tabs on one row on a phone: tighter, and at the very narrowest
+   their labels wrap rather than run off the side */
+@media screen and (max-width: 400px) {
+    .strava-tab,
+    .strava-top .back-to-desktop {
+        padding-right: 7px;
+        padding-left: 7px;
+    }
+
+    .strava-tab[aria-selected="true"] {
+        padding-right: 9px;
+        padding-left: 9px;
+    }
+
+    .strava-tab:first-child[aria-selected="true"] {
+        padding-left: 7px;
+    }
+}
+
+@media screen and (max-width: 319px) {
+    .strava-tab,
+    .strava-top .back-to-desktop {
+        white-space: normal;
+    }
 }
 
 /* In the desktop window, the desktop is right there, and the page is as tall
