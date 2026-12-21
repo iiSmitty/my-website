@@ -1,5 +1,5 @@
 {
-  "entries": 4,
+  "entries": 5,
   "reign": {
     "artist": "Francois van Coke",
     "since": "2026-11-25T15:28:45.206Z"
@@ -7,11 +7,11 @@
   "longestReign": {
     "artist": "Francois van Coke",
     "since": "2026-11-25T15:28:45.206Z",
-    "days": 18
+    "days": 25
   },
   "lastAtTop": {
-    "Francois van Coke": "2026-12-14T00:00:49.295Z"
+    "Francois van Coke": "2026-12-21T00:00:52.949Z"
   },
-  "lastSubject": "🎧 Francois van Coke still tops the charts. The needle has worn a groove, sir.",
-  "lastEntryAt": "2026-12-14T00:00:49.295Z"
+  "lastSubject": "🎧 Francois van Coke still tops the charts. Another week of the same records, sir.",
+  "lastEntryAt": "2026-12-21T00:00:52.949Z"
 }
