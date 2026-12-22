@@ -1565,6 +1565,26 @@ body.startup {
     background: url(/icons/text-file-16.svg) no-repeat center;
 }
 
+/* Desktop Themes and the Advent calendar (christmas.js) */
+.DesktopThemesIcon_16x16,
+.AdventIcon_16x16 {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    background: url(/icons/desktop-themes-16.svg) no-repeat center;
+}
+
+.AdventIcon_16x16 { background-image: url(/icons/advent-16.svg); }
+
+.AdventIcon_32x32 {
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    margin-bottom: 4px;
+    background: url(/icons/advent-32.svg) no-repeat center;
+}
+
 /* The Recycle Bin window's title bar (recycle-bin.js) */
 .RecycleIcon_16x16 {
     display: inline-block;
@@ -3184,8 +3204,8 @@ body.is-touch-device .desktop-icons,
     display: block;
 }
 
-/* A button, since it opens a window, dressed as the row's other links */
-.identity-specs .pc-health-check {
+/* Mood and Christmas: buttons, since they open a window, dressed as the row's other links */
+.identity-specs .identity-action {
     padding: 0;
     border: 0;
     background: none;
@@ -3194,18 +3214,23 @@ body.is-touch-device .desktop-icons,
     cursor: pointer;
 }
 
-.identity-specs .pc-health-check:hover {
+.identity-specs .identity-action:hover {
     text-decoration: underline;
 }
 
-.identity-specs .pc-health-check:focus-visible {
+.identity-specs .identity-action:focus-visible {
     outline: 1px dotted #000000;
     outline-offset: 1px;
 }
 
+/* For what the Start menu does on a desktop */
+body:not(.is-touch-device) .touch-only {
+    display: none;
+}
+
 /* Easy to hit with a finger, without making the row any taller */
 @media (pointer: coarse) {
-    .identity-specs .pc-health-check {
+    .identity-specs .identity-action {
         padding: 15px 8px;
         margin: -15px -8px;
     }

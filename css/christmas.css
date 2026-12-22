@@ -1,0 +1,84 @@
+/* ==================================
+   Christmas (js/christmas.js)
+   Loaded only while the decorations are up. html.christmas is the theme, and
+   html.christmas-wallpaper, -lights, -icons and -screensaver are its parts.
+   ================================== */
+
+/* ----- Wallpaper ----- */
+
+/* christmas-wallpaper.js puts it in place */
+#christmasWallpaper {
+    image-rendering: pixelated;
+}
+
+/* On a picture, Win95 put the desktop's colour behind each icon's name */
+.christmas-wallpaper .desktop-icon span:last-child {
+    width: auto;
+    padding: 0 2px;
+    background-color: #008080;
+}
+
+.christmas-wallpaper .desktop-icon.selected span:last-child {
+    background-color: #000080;
+}
+
+/* ----- Lights ----- */
+
+/* Room for the string above the icons. The main window already has it. */
+.christmas-lights .desktop-icons {
+    top: 24px;
+    max-height: calc(100vh - 34px - var(--taskbar-size, 28px));
+    max-height: calc(100dvh - 34px - var(--taskbar-size, 28px));
+}
+
+/* ----- Icons ----- */
+
+/* Father Christmas's hat, on My Computer and the big PC in the identity
+   block. Not on In Memoriam.txt, or anything else. */
+.christmas-icons .desktop-icon .ComputerIcon_32x32,
+.christmas-icons .identity-icon {
+    position: relative;
+}
+
+.christmas-icons .desktop-icon .ComputerIcon_32x32::after,
+.christmas-icons .identity-icon::after {
+    content: "";
+    position: absolute;
+    background: url(/icons/christmas-hat.svg) no-repeat center / 100% 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.christmas-icons .desktop-icon .ComputerIcon_32x32::after {
+    top: -8px;
+    left: 3px;
+    width: 18px;
+    height: 13px;
+}
+
+/* The same hat, in proportion to the PC it's on, which is smaller on phones */
+.christmas-icons .identity-icon::after {
+    top: -25%;
+    left: 9.375%;
+    width: 56.25%;
+    height: 40.625%;
+}
+
+/* ----- Greeting ----- */
+
+/* Longer than the usual welcome, so on a phone each language gets its own line */
+.christmas-greeting {
+    display: inline-block;
+}
+
+/* Never a star on a line of its own */
+.christmas .marquee {
+    text-wrap: balance;
+}
+
+@media print {
+    #christmasWallpaper,
+    #christmasLights {
+        display: none;
+    }
+}

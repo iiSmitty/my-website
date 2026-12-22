@@ -49,9 +49,13 @@ document.addEventListener('DOMContentLoaded', function() {
 function createStartupDialog() {
     const dialog = document.createElement('div');
     dialog.className = 'win95-dialog';
+    // December is summer here (christmas.js). The page starts without it too,
+    // if that script didn't load.
+    const isChristmas = window.Christmas && window.Christmas.isDecorated() && window.Christmas.inSeason();
+    const title = isChristmas ? 'Where do you want to go this summer?' : 'Where do you want to go today?';
     dialog.innerHTML = `
         <div class="win95-dialog-title">
-            <span class="dialog-title-text">Where do you want to go today?</span>
+            <span class="dialog-title-text">${title}</span>
             <button class="win95-button win95-close" style="visibility:hidden">×</button>
         </div>
         <div class="win95-dialog-content">
@@ -85,6 +89,7 @@ function createStartupDialog() {
 
         // Leave startup mode and fade the dialog out
         document.body.classList.remove('startup');
+        document.dispatchEvent(new Event('windows-started'));
         dialog.style.opacity = '0';
         setTimeout(() => {
             dialog.style.display = 'none';

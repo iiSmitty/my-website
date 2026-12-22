@@ -32,6 +32,117 @@ function loadP5() {
     return p5Promise;
 }
 
+// At Christmas (christmas.js) some of the flags are baubles, presents, stars
+// and candy canes instead. Asked each time the screensaver starts, since the
+// theme can change while the page is open and the p5 sketch is only made once.
+let screensaverIsFestive = false;
+
+// Two flags in five become an ornament
+const ORNAMENT_SHARE = 0.4;
+
+// Pixel art, 16 by 16: a letter per pixel, looked up in ORNAMENT_COLOURS
+const ORNAMENT_BAUBLE = [
+    '......kkk.......',
+    '......k.k.......',
+    '.....yyyyy......',
+    '.....ynnny......',
+    '....bbbbbbb.....',
+    '..bbbbbbbbbdd...',
+    '.bbbwwbbbbbbdd..',
+    '.bbwwbbbbbbbdd..',
+    'bbbwbbbbbbbbbdd.',
+    'yyyyyyyyyyyyynn.',
+    'ynynynynynynynn.',
+    'yyyyyyyyyyyyynn.',
+    '.bbbbbbbbbbbdd..',
+    '.bbbbbbbbbbddd..',
+    '..dbbbbbbbddd...',
+    '....ddddddd.....'
+];
+const ORNAMENT_PRESENT = [
+    '...yyy....yyy...',
+    '..yy.yy..yy.yy..',
+    '..yy..yyyy..yy..',
+    '...yyyynnyyyy...',
+    '......ynny......',
+    'bbbbbbyyynbbbbbd',
+    'bbbbbbyyynbbbbbd',
+    'bbbbbbyyynbbbbbd',
+    'dddddddnnndddddd',
+    '.bbbbbyyynbbbbd.',
+    '.bbbbbyyynbbbbd.',
+    '.yyyyyyyyyyyyyn.',
+    '.nnnnnyyynnnnnn.',
+    '.bbbbbyyynbbbbd.',
+    '.bbbbbyyynbbbbd.',
+    '.dddddnnnnddddd.'
+];
+const ORNAMENT_STAR = [
+    '.......yy.......',
+    '.......yy.......',
+    '......ywyn......',
+    '......ywyn......',
+    '.....ywwyyn.....',
+    'yyyyyywyyyynnnnn',
+    '.yywwwwyyyyyynn.',
+    '..yywwyyyyyynn..',
+    '...yywyyyyynn...',
+    '...yyyyyyyynn...',
+    '...yyyyyyyyyn...',
+    '..yyyyyyyyyynn..',
+    '..yyyyynnyyynn..',
+    '.yyyynn..nnyynn.',
+    '.yynn......nnnn.',
+    '.nn..........nn.'
+];
+const ORNAMENT_CANDY_CANE = [
+    '.....wwbbbw.....',
+    '....wwwbbbwww...',
+    '...bwwwbbbwwwb..',
+    '...bbwws..wwbb..',
+    '..bbbbs....bbbb.',
+    '..dbbb.....bbbw.',
+    '...........bwww.',
+    '...........wwws.',
+    '...........wwbb.',
+    '...........bbbb.',
+    '...........bbbw.',
+    '...........bwww.',
+    '...........wwws.',
+    '...........wwbb.',
+    '...........bbbd.',
+    '............dd..'
+];
+
+// b and d are the ornament's own colour and its shaded side
+const ORNAMENT_COLOURS = { w: '#ffffff', s: '#c0c0c0', k: '#c0c0c0', y: '#ffd83c', n: '#d08c00' };
+const ORNAMENTS = [
+    { art: ORNAMENT_BAUBLE, b: '#ff2828', d: '#a80808' },
+    { art: ORNAMENT_BAUBLE, b: '#3c78ff', d: '#1838b0' },
+    { art: ORNAMENT_PRESENT, b: '#18b840', d: '#087028' },
+    { art: ORNAMENT_PRESENT, b: '#e02020', d: '#900808' },
+    { art: ORNAMENT_STAR },
+    { art: ORNAMENT_CANDY_CANE, b: '#ff2020', d: '#b00808' }
+];
+
+// Four times its size, so p5 shrinks it to fit like it does the flags'
+// pictures, and the pixels stay square up close
+function drawOrnament(p, { art, ...own }) {
+    const SCALE = 4;
+    const picture = p.createGraphics(art[0].length * SCALE, art.length * SCALE);
+    const colours = { ...ORNAMENT_COLOURS, ...own };
+    picture.noStroke();
+    art.forEach((row, y) => [...row].forEach((letter, x) => {
+        if (letter === '.') return;
+        picture.fill(colours[letter]);
+        picture.rect(x * SCALE, y * SCALE, SCALE, SCALE);
+    }));
+    // A plain image, so no second canvas is left in the page
+    const image = picture.get();
+    picture.remove();
+    return image;
+}
+
 // P5.js screensaver code
 // Based on https://github.com/miresk/flying-windows by miresk
 const screensaver = (p) => {
@@ -39,6 +150,8 @@ const screensaver = (p) => {
     let windows = [];
     let windowsNum = 500;
     let imgs = [];
+    // Drawn the first time they're needed
+    let ornaments = null;
 
     p.preload = function() {
         for (let i = 1; i <= 5; i++) {
@@ -53,6 +166,14 @@ const screensaver = (p) => {
             this.z = p.random(p.width);
             this.pz = this.z;
             this.img = p.random(imgs);
+            // What it is at Christmas. Settled once, so it doesn't change
+            // partway through its flight.
+            this.ornament = p.random() < ORNAMENT_SHARE ? p.floor(p.random(ORNAMENTS.length)) : null;
+        }
+
+        picture() {
+            const isOrnament = screensaverIsFestive && this.ornament !== null;
+            return isOrnament ? ornaments[this.ornament] : this.img;
         }
 
         update() {
@@ -71,7 +192,7 @@ const screensaver = (p) => {
             let sy = p.map(this.y/this.z, 0, 1, 0, p.height/2);
 
             let r = p.map(this.z, 0, p.width/2, 26, 4);
-            p.image(this.img, sx, sy, r, r);
+            p.image(this.picture(), sx, sy, r, r);
 
             this.pz = this.z;
         }
@@ -88,6 +209,9 @@ const screensaver = (p) => {
     }
 
     p.draw = function() {
+        if (screensaverIsFestive && !ornaments) {
+            ornaments = ORNAMENTS.map(ornament => drawOrnament(p, ornament));
+        }
         p.background(0);
         p.translate(p.width/2, p.height/2);
         for(let i = 0; i < windows.length; i++) {
@@ -111,10 +235,12 @@ function createScreensaverContainer() {
 }
 
 // Start the screensaver. Resolves once it's running, or once it has given up
-// because p5.js wouldn't load.
-async function startScreensaver() {
+// because p5.js wouldn't load. Desktop Themes says whether it's festive, to
+// preview a theme that hasn't been applied yet.
+async function startScreensaver({ festive = Boolean(window.Christmas && window.Christmas.shows('screensaver')) } = {}) {
     if (screensaverActive) return;
     screensaverActive = true;
+    screensaverIsFestive = festive;
 
     const container = document.getElementById('screensaver-container') || createScreensaverContainer();
 

@@ -1,0 +1,570 @@
+/* ==================================
+   ADVENT.EXE, the Advent calendar
+   Loaded on demand with js/advent.js
+   ================================== */
+
+.advent-calendar {
+    /* One pixel of the art, in the little windows and in the pane below */
+    --advent-px: 2px;
+    --advent-story-px: 4px;
+    position: fixed;
+    /* Centered on open via JS (left/top in px) so the title bar can be dragged. */
+    top: 8px;
+    left: 8px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 474px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px - var(--taskbar-height, 0px));
+    max-height: calc(100dvh - 16px - var(--taskbar-height, 0px));
+    background-color: #c0c0c0;
+    border: 2px outset #ffffff;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+    font-size: 12px;
+}
+
+.advent-calendar[hidden] {
+    display: none;
+}
+
+/* Focus lands on one of the little windows; the title bar already shows it's active */
+.advent-calendar:focus {
+    outline: none;
+}
+
+#adventTitleBar {
+    cursor: move;
+}
+
+.advent-calendar .win95-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+/* Phones have no taskbar to bring a minimized window back from */
+.is-touch-device .advent-calendar .win95-minimize {
+    display: none;
+}
+
+.advent-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    gap: 6px;
+    min-height: 0;
+    padding: 6px;
+}
+
+/* ----- The wall of windows ----- */
+
+/* A small desktop, with room for the outline of a focused window */
+.advent-wall {
+    flex: 0 1 auto;
+    min-height: 0;
+    padding: 8px 6px 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: #008080;
+    border: 2px inset #ffffff;
+}
+
+.advent-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px 4px;
+    align-items: center;
+    justify-items: center;
+}
+
+.advent-window {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: content-box;
+    width: calc(var(--advent-pane-width) * var(--advent-px));
+    padding: 1px;
+    border: 2px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    background-color: #c0c0c0;
+    color: #000000;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.advent-window:focus {
+    outline: none;
+}
+
+.advent-window:focus-visible {
+    outline: 2px dotted #ffffff;
+    outline-offset: 1px;
+}
+
+/* Only the window whose story is showing has a blue title bar, like Win95's
+   active window */
+.advent-window-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 13px;
+    padding: 0 1px 0 3px;
+    /* A shade darker than Win95's grey, so the white number reads */
+    background-color: #707070;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 13px;
+}
+
+.advent-window[aria-current="true"] .advent-window-title {
+    background-color: #000080;
+}
+
+/* A closed window can be maximized, an open one closed. (Neither is a real
+   button: the whole window is.) A locked one has nothing to press. */
+.advent-window-control {
+    box-sizing: border-box;
+    width: 10px;
+    height: 9px;
+    border: 1px solid;
+    border-color: #ffffff #000000 #000000 #ffffff;
+    background: linear-gradient(#000000, #000000) 1px 1px / 6px 2px no-repeat #c0c0c0;
+}
+
+.advent-window.is-open .advent-window-control {
+    background:
+        linear-gradient(45deg, transparent 43%, #000000 43% 57%, transparent 57%),
+        linear-gradient(-45deg, transparent 43%, #000000 43% 57%, transparent 57%) #c0c0c0;
+}
+
+.advent-window.is-locked .advent-window-control {
+    display: none;
+}
+
+.advent-window-pane {
+    position: relative;
+    display: block;
+    height: calc(var(--advent-pane-height) * var(--advent-px));
+    margin-top: 1px;
+    overflow: hidden;
+    /* Somebody has left the light on */
+    background-color: #ffe860;
+}
+
+.advent-window-picture {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.advent-window.is-open .advent-window-pane {
+    background-color: var(--advent-backdrop, #c0c0c0);
+}
+
+.advent-window-picture svg {
+    display: block;
+    width: calc(24 * var(--advent-px));
+    height: calc(24 * var(--advent-px));
+}
+
+/* ----- Shutters ----- */
+
+/* Ajar on a window that can be opened, with the light showing through, shut
+   and padlocked on one that can't, and folded away from an open one */
+.advent-shutter {
+    --advent-slat: #1c6b40;
+    --advent-slat-dark: #0c4024;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    box-sizing: border-box;
+    width: 42%;
+    border: 2px solid var(--advent-slat);
+    outline: 1px solid #000000;
+    outline-offset: -1px;
+    background: repeating-linear-gradient(var(--advent-slat) 0 2px, var(--advent-slat-dark) 2px 4px);
+    transform-origin: left;
+}
+
+.advent-shutter + .advent-shutter {
+    left: auto;
+    right: 0;
+    transform-origin: right;
+}
+
+.advent-window[data-shutters="blue"] .advent-shutter {
+    --advent-slat: #2c5c94;
+    --advent-slat-dark: #143458;
+}
+
+.advent-window[data-shutters="red"] .advent-shutter {
+    --advent-slat: #a03434;
+    --advent-slat-dark: #601818;
+}
+
+.advent-window:not(.is-locked):not(.is-open):hover .advent-shutter {
+    width: 34%;
+}
+
+.advent-window.is-locked .advent-shutter {
+    width: 50%;
+}
+
+.advent-window.is-open .advent-shutter {
+    display: none;
+}
+
+.advent-window.is-open.is-opening .advent-shutter {
+    display: block;
+    animation: advent-shutter 360ms steps(5) forwards;
+}
+
+@keyframes advent-shutter {
+    to { transform: scaleX(0); }
+}
+
+.advent-padlock {
+    position: absolute;
+    top: calc(50% - 10px);
+    left: calc(50% - 9px);
+    display: none;
+    width: 18px;
+    height: 20px;
+}
+
+.advent-window.is-locked .advent-padlock {
+    display: block;
+}
+
+/* Greyed out, as Win95 did it */
+.advent-window.is-locked .advent-window-title {
+    background-color: #c0c0c0;
+    color: #484848;
+    text-shadow: 1px 1px 0 #ffffff;
+}
+
+/* Today's window has a tooltip that never goes away */
+.advent-window.is-today {
+    /* Room for it, when the window is scrolled into view */
+    scroll-margin-bottom: 16px;
+}
+
+.advent-window.is-today::after {
+    content: "Today";
+    position: absolute;
+    bottom: -9px;
+    left: 50%;
+    padding: 0 4px;
+    border: 1px solid #000000;
+    background-color: #ffffe1;
+    color: #000000;
+    font-size: 11px;
+    font-weight: normal;
+    line-height: 13px;
+    transform: translateX(-50%);
+}
+
+/* The outline of a title bar, on its way to the pane */
+.advent-zoom {
+    position: fixed;
+    z-index: 1400;
+    box-sizing: border-box;
+    height: 18px;
+    background: linear-gradient(to right, #000080, #1084d0);
+    border: 2px outset #ffffff;
+    pointer-events: none;
+}
+
+/* ----- The story ----- */
+
+/* The same height whatever it says, so the wall above it never moves */
+.advent-details {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    height: 188px;
+    padding: 10px;
+    overflow-y: auto;
+    background-color: #ffffff;
+    border: 2px inset #ffffff;
+    line-height: 1.45;
+}
+
+.advent-details:focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: -5px;
+}
+
+.advent-story-picture {
+    float: left;
+    margin-right: 12px;
+    border: 1px solid;
+    border-color: #808080 #dfdfdf #dfdfdf #808080;
+}
+
+.advent-story-picture svg {
+    display: block;
+    width: calc(24 * var(--advent-story-px));
+    height: calc(24 * var(--advent-story-px));
+}
+
+/* A column of its own beside the picture, however long the story is */
+.advent-story-words {
+    display: flow-root;
+}
+
+.advent-story-title {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 1.3;
+}
+
+.advent-story-text {
+    margin: 0 0 8px;
+}
+
+.advent-story-source {
+    margin: -4px 0 8px;
+    color: #606060;
+    font-size: 11px;
+}
+
+/* ----- STILLENAG.MID ----- */
+
+.advent-player {
+    display: flow-root;
+    padding: 2px;
+    background-color: #c0c0c0;
+    border: 2px solid;
+    border-color: #dfdfdf #000000 #000000 #dfdfdf;
+    font-size: 11px;
+}
+
+.advent-player-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 3px;
+    overflow: hidden;
+    background: linear-gradient(to right, #000080, #1084d0);
+    color: #ffffff;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* A quaver, drawn on the pixel grid */
+.advent-player-note {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    background:
+        linear-gradient(#ffffff, #ffffff) 4px 0 / 2px 8px,
+        linear-gradient(#ffffff, #ffffff) 1px 6px / 4px 4px,
+        linear-gradient(#ffffff, #ffffff) 6px 1px / 2px 2px,
+        linear-gradient(#ffffff, #ffffff) 8px 3px / 1px 2px;
+    background-repeat: no-repeat;
+}
+
+.advent-player-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 4px 3px;
+}
+
+.advent-player-controls .win95-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 62px;
+}
+
+.advent-player-controls .win95-btn svg {
+    width: 9px;
+    height: 9px;
+}
+
+.advent-player-track {
+    flex: 1 1 auto;
+    height: 10px;
+    overflow: hidden;
+    background-color: #ffffff;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+}
+
+.advent-player-fill {
+    height: 100%;
+    background-color: #000080;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.advent-player-time {
+    flex: 0 0 auto;
+    min-width: 62px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.advent-player-credit {
+    margin: 0;
+    padding: 0 4px 3px;
+}
+
+/* ----- Status bar ----- */
+
+.advent-statusbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px;
+    padding: 0 6px 6px;
+    font-size: 11px;
+}
+
+.advent-statusbar span {
+    padding: 3px 5px;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    white-space: nowrap;
+}
+
+#adventCountdown {
+    flex: 1 1 auto;
+}
+
+.advent-statusbar span[hidden] {
+    display: none;
+}
+
+.advent-statusbar .win95-btn {
+    margin-left: auto;
+    font-size: 11px;
+}
+
+.advent-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ----- Bigger screens ----- */
+
+/* Everything half as big again, where there's room */
+@media (min-width: 720px) and (min-height: 840px) {
+    .advent-calendar {
+        --advent-px: 3px;
+        --advent-story-px: 5px;
+        width: 660px;
+    }
+
+    .advent-details {
+        height: 192px;
+    }
+
+    .advent-story-title {
+        font-size: 14px;
+    }
+}
+
+/* ----- Phones ----- */
+
+@media (max-width: 500px) {
+    .advent-calendar {
+        --advent-story-px: 3px;
+    }
+
+    .advent-grid {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .advent-body {
+        gap: 4px;
+        padding: 4px;
+    }
+
+    .advent-wall {
+        flex-shrink: 1;
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .advent-details {
+        height: 222px;
+        padding: 8px;
+    }
+
+    .advent-statusbar {
+        padding: 0 4px 4px;
+    }
+
+    .advent-statusbar span {
+        padding: 3px 4px;
+    }
+
+    .advent-statusbar .win95-btn {
+        padding: 4px 6px;
+    }
+}
+
+/* A phone on its side: the story goes beside the wall */
+@media (max-height: 480px) {
+    .advent-calendar {
+        width: 640px;
+    }
+
+    .advent-body {
+        flex-direction: row;
+    }
+
+    .advent-wall {
+        flex: 1 1 55%;
+    }
+
+    .advent-grid {
+        grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    }
+
+    .advent-details {
+        flex: 1 1 45%;
+        height: auto;
+    }
+}
+
+@media (pointer: coarse) {
+    .advent-calendar .win95-btn {
+        min-height: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .advent-window.is-open.is-opening .advent-shutter {
+        display: none;
+        animation: none;
+    }
+}
+
+/* A finger needs more than Win95's 16 by 14 pixels to close the window */
+@media (pointer: coarse) {
+    #adventTitleBar .win95-close {
+        position: relative;
+    }
+
+    #adventTitleBar .win95-close::after {
+        content: "";
+        position: absolute;
+        inset: -14px -10px -14px -16px;
+    }
+}

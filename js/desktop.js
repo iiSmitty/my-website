@@ -5,6 +5,8 @@
 // The programs on the desktop. Their desktop icons (for those that have one)
 // and the Start menu's Programs folder (taskbar.js) both open them from here.
 const DESKTOP_PROGRAMS = [
+    // Christmas, any time of year (christmas.js, desktop-themes.js)
+    { name: 'Desktop Themes', icon: 'DesktopThemesIcon_16x16', open: () => openDesktopThemes() },
     // TASKMGR.EXE (taskmgr.js)
     { name: 'Task Manager', icon: 'TaskManagerIcon_16x16', open: () => openTaskManager() },
     { name: 'My Computer', desktopIcon: 'ComputerIcon_32x32', icon: 'ComputerIcon_16x16', open: () => openMyTechWindow() },

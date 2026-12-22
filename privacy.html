@@ -39,7 +39,7 @@
     <div class="win95-content">
         <main class="notepad-text">
             <h1>PRIVACY.TXT</h1>
-            <p>Privacy notice for andresmit.co.za. Last updated: November 2026.</p>
+            <p>Privacy notice for andresmit.co.za. Last updated: December 2026.</p>
             <p>Short version: my code sets no cookies, there are no accounts, and I store nothing
                 about you. The services the site runs on see what any website sees, and they are
                 listed below.</p>
@@ -50,9 +50,18 @@
                 home page.</p>
 
             <h2>2. What this site keeps about you</h2>
-            <p>Nothing. The site's own code sets no cookies and has no sign-in. The only thing it
-                saves in your browser is PC Health's memory, and only once you open PC Health
-                (section 5).</p>
+            <p>Nothing. The site's own code sets no cookies and has no sign-in. Your browser can keep
+                up to three small notes for the site, in its local storage, and only once you've done
+                something worth remembering:</p>
+            <ul>
+                <li>PC Health's memory, once you open PC Health (section 5).</li>
+                <li>Your desktop theme, once you change it in Desktop Themes and press OK or Apply:
+                    the theme you chose, and any parts of it you switched off.</li>
+                <li>Your Advent calendar, once you open one of its windows: which ones you've opened,
+                    and the year.</li>
+            </ul>
+            <p>They're never sent anywhere, to me or anyone else, and clearing your browser's site data
+                removes them.</p>
 
             <h2>3. Hosting and visit counts</h2>
             <p>The site is served by Cloudflare. Like any web host, Cloudflare receives your IP
@@ -83,15 +92,16 @@
                 you've cheered, which jokes you've heard, and whether the PC asked you to come back
                 later. It's never sent anywhere, and clearing your browser's site data removes it.</p>
 
-            <h2>6. Other services, only when you open something</h2>
-            <p>Some windows show content from elsewhere. Nothing loads from these services until you
-                open the part of the site that uses them, and each receives your IP address and browser
+            <h2>6. Other services, only when they're needed</h2>
+            <p>Some windows show content from elsewhere. Except for the screensaver, nothing loads from
+                these services until you open the part of the site that uses them. Each receives your IP address and browser
                 details, as with any web request:</p>
             <ul>
                 <li>Spotify window: album and artist pictures from Spotify.</li>
                 <li>Videos folder: posters from TMDB.</li>
                 <li>Task Manager: live job data from GitHub's API.</li>
-                <li>Screensaver: the p5.js library from cdnjs, run by Cloudflare.</li>
+                <li>Screensaver, which starts by itself after three idle minutes on a computer: the p5.js
+                    library from cdnjs, run by Cloudflare.</li>
                 <li>Deleting every desktop icon: a sound file from Dropbox.</li>
                 <li>Shutting down: a video from YouTube, which may set its own cookies.</li>
             </ul>
@@ -127,6 +137,7 @@
 </div>
 
 <script defer src="js/utils.min.js"></script>
+<script defer src="js/christmas.min.js"></script>
 <script defer src="js/startup.min.js"></script>
 <script defer src="js/main-window.min.js"></script>
 <script defer src="js/shutdown.min.js"></script>

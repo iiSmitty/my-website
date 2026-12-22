@@ -1,0 +1,57 @@
+/* ==================================
+   The string of Christmas lights (js/christmas-lights.js)
+   It hangs in the 20px above the main window, on the desktop: in front of the
+   wallpaper, behind the icons and the windows.
+   ================================== */
+
+/* First in the body, so at the same z-index everything later covers it. Only
+   the bulbs can be clicked; the rest of the strip is still the desktop. */
+#christmasLights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* One canvas pixel is one CSS pixel, like the icons */
+#christmasLights canvas {
+    display: block;
+    image-rendering: pixelated;
+}
+
+/* What a click lands on: the bulb is painted on the canvas underneath */
+.christmas-bulb {
+    position: absolute;
+    top: 0;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    pointer-events: auto;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+    .christmas-bulb {
+        width: 24px;
+        height: 24px;
+        margin-left: -12px;
+    }
+}
+
+/* In Memoriam.txt is open: the lights hold still, and nothing about them is
+   a game */
+#christmasLights[data-state="memoriam"] .christmas-bulb {
+    pointer-events: none;
+}
+
+/* Pages without the window manager don't position their window, which would
+   leave it behind the string once the page scrolls */
+.christmas-lights .win95-container {
+    position: relative;
+}

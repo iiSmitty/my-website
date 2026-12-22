@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" shape-rendering="crispEdges">
+  <!-- Desktop Themes: a desktop, and the brush that paints it -->
+  <path fill="#000" d="M13 0h2v1h-2zM12 1h1v1h-1zM15 1h1v1h-1zM11 2h1v1h-1zM14 2h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM0 4h10v1h-10zM12 4h1v1h-1zM0 5h1v1h-1zM8 5h1v1h-1zM11 5h2v1h-2zM0 6h1v1h-1zM6 6h2v1h-2zM10 6h1v1h-1zM12 6h1v1h-1zM0 7h1v1h-1zM6 7h1v1h-1zM9 7h1v1h-1zM12 7h1v1h-1zM0 8h1v1h-1zM5 8h1v1h-1zM9 8h1v1h-1zM12 8h1v1h-1zM0 9h1v1h-1zM5 9h1v1h-1zM8 9h1v1h-1zM12 9h1v1h-1zM0 10h1v1h-1zM5 10h3v1h-3zM12 10h1v1h-1zM0 11h1v1h-1zM12 11h1v1h-1zM0 12h1v1h-1zM12 12h1v1h-1zM0 13h1v1h-1zM12 13h1v1h-1zM0 14h1v1h-1zM12 14h1v1h-1zM0 15h13v1h-13z"/>
+  <path fill="#fff" d="M1 5h7v1h-7zM9 5h1v1h-1zM1 6h1v1h-1zM8 6h1v1h-1zM1 7h1v1h-1zM1 8h1v1h-1zM1 9h1v1h-1zM1 10h1v1h-1zM1 11h1v1h-1zM1 12h1v1h-1z"/>
+  <path fill="#c0c0c0" d="M11 6h1v1h-1zM11 7h1v1h-1zM11 8h1v1h-1zM11 9h1v1h-1zM11 10h1v1h-1zM11 11h1v1h-1zM11 12h1v1h-1zM11 13h1v1h-1zM1 14h11v1h-11z"/>
+  <path fill="#808080" d="M10 5h1v1h-1zM9 6h1v1h-1zM3 13h8v1h-8z"/>
+  <path fill="#008080" d="M2 6h4v1h-4zM2 7h1v1h-1zM4 7h2v1h-2zM10 7h1v1h-1zM2 8h3v1h-3zM10 8h1v1h-1zM2 9h1v1h-1zM4 9h1v1h-1zM9 9h2v1h-2zM2 10h3v1h-3zM8 10h3v1h-3zM2 11h1v1h-1zM4 11h7v1h-7zM2 12h9v1h-9z"/>
+  <path fill="#ffff00" d="M3 7h1v1h-1zM3 9h1v1h-1zM3 11h1v1h-1z"/>
+  <path fill="#ffc040" d="M13 1h1v1h-1zM12 2h1v1h-1zM11 3h1v1h-1zM10 4h1v1h-1z"/>
+  <path fill="#a06000" d="M14 1h1v1h-1zM13 2h1v1h-1zM12 3h1v1h-1zM11 4h1v1h-1z"/>
+  <path fill="#e00000" d="M7 7h2v1h-2zM7 8h2v1h-2zM6 9h2v1h-2zM1 13h2v1h-2z"/>
+  <path fill="#ff8080" d="M6 8h1v1h-1z"/>
+</svg>

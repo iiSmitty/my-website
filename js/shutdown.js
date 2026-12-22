@@ -2,7 +2,19 @@
 // menu: asks first, then plays the Windows 95 shutdown video
 
 function showClosingDialog() {
-    document.body.appendChild(createClosingDialog());
+    const opener = document.activeElement;
+    const overlay = createClosingDialog();
+    document.body.appendChild(overlay);
+
+    // No has focus, and Escape means no, for this dialog and not the window behind it
+    const no = overlay.querySelector('.shutdown-buttons .win95-button:last-child');
+    no.focus();
+    no.addEventListener('click', () => giveFocusBack(opener));
+    overlay.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        no.click();
+    });
 }
 
 // Create the dialog for closing/shutdown
@@ -28,9 +40,7 @@ function createClosingDialog() {
     const closeButton = document.createElement('span');
     closeButton.className = 'shutdown-close';
     closeButton.innerHTML = '&#x2715;'; // X symbol
-    closeButton.addEventListener('click', function() {
-        document.body.removeChild(overlay);
-    });
+    closeButton.addEventListener('click', () => noButton.click());
     titleBar.appendChild(closeButton);
 
     // Create dialog content
@@ -107,11 +117,13 @@ function playShutdownVideo() {
     iframe.allowFullscreen = true;
     videoOverlay.appendChild(iframe);
 
+    const opener = document.activeElement;
     const closeOverlay = function () {
         if (videoOverlay.parentNode) {
             document.body.removeChild(videoOverlay);
         }
         document.removeEventListener('keydown', onKey);
+        giveFocusBack(opener);
     };
 
     // Fallback link for visitors whose browser blocks the embed (Brave, etc.)
@@ -141,4 +153,6 @@ function playShutdownVideo() {
     document.addEventListener('keydown', onKey);
 
     document.body.appendChild(videoOverlay);
+    // Out of the question behind it, which has an Escape of its own
+    closeBtn.focus();
 }

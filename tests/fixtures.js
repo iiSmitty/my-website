@@ -17,7 +17,15 @@ const STUBS = [
 ];
 
 const test = base.test.extend({
-    context: async ({ context }, use) => {
+    // The desktop dresses up for Christmas by itself (christmas.js), so the
+    // suite runs on a June day unless a spec asks for another, as MM-DD or
+    // MM-DDTHH:MM: test.use({ christmasDate: '12-24T21:30' }). Only the
+    // Christmas code's date moves; every other clock is the real one.
+    // CHRISTMAS_DATE=12-22 runs the suite with the decorations up. Expect only
+    // the tests that count icons, programs or rows to object to one more.
+    christmasDate: [process.env.CHRISTMAS_DATE || '06-15', { option: true }],
+    context: async ({ context, christmasDate }, use) => {
+        await context.addInitScript(date => { window.christmasDate = date; }, christmasDate);
         for (const [url, response] of STUBS) {
             await context.route(url, route => route.fulfill(response));
         }

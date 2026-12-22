@@ -91,6 +91,7 @@ test.describe('desktop', () => {
                 await expect(video).toBeVisible();
                 await page.keyboard.press('Escape');
                 await expect(video).toHaveCount(0);
+                await expect(shutDownQuestion(page)).toBeVisible();
             });
         }
     });

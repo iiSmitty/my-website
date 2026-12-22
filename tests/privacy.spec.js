@@ -20,6 +20,40 @@ for (const path of pages) {
     });
 }
 
+// The decorations are up in December, and putting them up stores nothing
+test.describe('in December', () => {
+    test.use({ viewport: { width: 1280, height: 800 }, christmasDate: '12-10T19:30' });
+
+    const storedKeys = (page) => page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
+
+    for (const path of pages) {
+        test(`${path} stores nothing just by being opened`, async ({ page, context }) => {
+            await page.goto(path, { waitUntil: 'load' });
+            await expect(page.locator('html')).toHaveClass(/\bchristmas\b/);
+
+            expect(await storedKeys(page)).toEqual([]);
+            expect(await context.cookies()).toEqual([]);
+        });
+    }
+
+    test('the theme is stored once it is applied, not before', async ({ page }) => {
+        await page.goto('/');
+        await page.locator('#start-windows').click();
+        await page.evaluate(() => openDesktopThemes());
+        const themes = page.getByRole('dialog', { name: 'Desktop Themes' });
+
+        await themes.getByLabel('Theme:').selectOption('Cape Christmas');
+        await themes.getByRole('checkbox', { name: 'Lights' }).uncheck();
+        expect(await storedKeys(page)).toEqual([]);
+
+        // The theme and the parts switched off, and nothing else
+        await themes.getByRole('button', { name: 'Apply' }).click();
+        expect(await storedKeys(page)).toEqual(['desktopTheme']);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem('desktopTheme'))))
+            .toEqual({ theme: 'christmas', off: ['lights'] });
+    });
+});
+
 test.describe('desktop', () => {
     test.use({ viewport: { width: 1280, height: 800 } });
 

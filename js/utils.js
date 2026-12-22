@@ -84,6 +84,13 @@ function centerInViewport(element) {
     element.style.top = Math.max(8, (window.innerHeight - rect.height) / 2) + 'px';
 }
 
+// Closing a window gives keyboard focus back to what opened it. A Start menu
+// item is hidden again by then, so the Start button stands in for it.
+function giveFocusBack(opener) {
+    const target = opener && opener.closest('.start-menu') ? document.getElementById('taskbarStart') : opener;
+    if (target && target !== document.body && target.isConnected) target.focus({ preventScroll: true });
+}
+
 // Phones, tablets and anything else with a touch screen
 function isTouchDevice() {
     return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||

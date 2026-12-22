@@ -1,0 +1,560 @@
+/* ==================================
+   Desktop Themes
+   Loaded on demand by js/desktop-themes.js
+   Laid out like the window in Microsoft Plus!
+   ================================== */
+
+.desktop-themes {
+    position: fixed;
+    /* Centered on open via JS (left/top in px) so the title bar can be dragged. */
+    top: 8px;
+    left: 8px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 590px;
+    max-width: calc(100vw - 16px);
+    /* Twice the taskbar, since it opens in the middle of the whole screen */
+    max-height: calc(100vh - 16px - 2 * var(--taskbar-height));
+    max-height: calc(100dvh - 16px - 2 * var(--taskbar-height));
+    background-color: #c0c0c0;
+    border: 2px outset #ffffff;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+    font-size: 11px;
+}
+
+.desktop-themes[hidden] {
+    display: none;
+}
+
+#desktopThemesTitleBar {
+    cursor: move;
+}
+
+.desktop-themes .win95-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* On a screen too small for all of it, this scrolls and the buttons stay put */
+.desktop-themes-body {
+    display: flex;
+    gap: 10px;
+    min-height: 0;
+    padding: 10px 10px 0;
+    overflow-y: auto;
+}
+
+.desktop-themes-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.desktop-themes-side {
+    flex: 0 0 156px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* ----- Buttons ----- */
+
+.desktop-themes .win95-btn {
+    box-sizing: border-box;
+    height: 23px;
+    padding: 0 8px;
+    border: none;
+    box-shadow: inset -1px -1px #000000, inset 1px 1px #ffffff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    font-size: 11px;
+}
+
+.desktop-themes .win95-btn:active:not(:disabled) {
+    padding: 1px 7px 0 9px;
+    box-shadow: inset 0 0 0 1px #000000, inset 0 0 0 2px #808080;
+}
+
+.desktop-themes .win95-btn:focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: -5px;
+}
+
+/* The black edge is on the button Enter presses: the one with focus, or OK */
+.desktop-themes .win95-btn:focus,
+.desktop-themes:not(:has(.win95-btn:focus)) .desktop-themes-default {
+    box-shadow: inset 0 0 0 1px #000000, inset -2px -2px #000000, inset 2px 2px #ffffff, inset -3px -3px #808080, inset 3px 3px #dfdfdf;
+}
+
+/* ----- Theme ----- */
+
+.desktop-themes-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* A native select, with Win95's sunken field and drop-down button */
+.desktop-themes-choice select {
+    appearance: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 22px;
+    padding: 0 22px 0 5px;
+    border: 2px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    border-radius: 0;
+    background-color: #ffffff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v18H0z'/%3E%3Cpath fill='%23dfdfdf' d='M0 0h15v17H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v16H1z'/%3E%3Cpath fill='%23fff' d='M1 1h13v15H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v14H2z'/%3E%3Cpath d='M4 7h7v1H4zM5 8h5v1H5zM6 9h3v1H6zM7 10h1v1H7z'/%3E%3C/svg%3E");
+    background-position: right center;
+    background-repeat: no-repeat;
+    background-size: 16px 18px;
+    box-shadow: inset 1px 1px #000000, inset -1px -1px #dfdfdf;
+    font: inherit;
+    color: #000000;
+    text-overflow: ellipsis;
+}
+
+/* With focus, the chosen name is highlighted, as in a Win95 drop-down list */
+.desktop-themes-choice select:focus {
+    outline: none;
+}
+
+.desktop-themes-choice select:focus-visible {
+    background-color: #000080;
+    box-shadow: inset 1px 1px #000000, inset 0 0 0 2px #ffffff;
+    color: #ffffff;
+}
+
+.desktop-themes-choice option {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+/* Room for two lines, so nothing below moves when the words change */
+.desktop-themes-about {
+    min-height: 28px;
+    margin: 8px 0;
+    line-height: 14px;
+}
+
+/* ----- The sample desktop ----- */
+
+.desktop-themes-preview {
+    position: relative;
+    height: 294px;
+    border: 1px solid;
+    border-color: #808080 #ffffff #ffffff #808080;
+    background-color: #008080;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+}
+
+.desktop-themes-wallpaper {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+}
+
+.desktop-themes-wallpaper[hidden] {
+    display: none;
+}
+
+/* One loop of the string along the top of the real desktop, drawn small */
+.desktop-themes-lights {
+    display: none;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 12px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='12' shape-rendering='crispEdges'%3E%3Cpath fill='%23003800' d='M0 0h4v1h-4zM76 0h4v1h-4zM4 1h8v1h-8zM68 1h8v1h-8zM7 2h3v1h-3zM12 2h12v1h-12zM56 2h12v1h-12zM71 2h3v1h-3zM24 3h34v1h-34zM23 4h3v1h-3zM39 4h3v1h-3z'/%3E%3Cpath fill='%23ff3020' d='M8 3h2v1h-2zM7 4h3v1h-3zM7 5h3v1h-3zM8 6h1v1h-1z'/%3E%3Cpath fill='%23ffc428' d='M24 5h2v1h-2zM23 6h3v1h-3zM23 7h3v1h-3zM24 8h1v1h-1z'/%3E%3Cpath fill='%2330e050' d='M40 5h2v1h-2zM39 6h3v1h-3zM39 7h3v1h-3zM40 8h1v1h-1z'/%3E%3Cpath fill='%233070ff' d='M56 4h2v1h-2zM55 5h3v1h-3zM55 6h3v1h-3zM56 7h1v1h-1z'/%3E%3Cpath fill='%23ff58d0' d='M72 3h2v1h-2zM71 4h3v1h-3zM71 5h3v1h-3zM72 6h1v1h-1z'/%3E%3Cpath fill='%23ffffff' d='M7 3h1v1h-1zM71 3h1v1h-1zM55 4h1v1h-1zM23 5h1v1h-1zM39 5h1v1h-1z'/%3E%3C/svg%3E") repeat-x;
+}
+
+.has-lights .desktop-themes-lights {
+    display: block;
+}
+
+.desktop-themes-icons {
+    position: absolute;
+    top: 22px;
+    left: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.desktop-themes-icon {
+    width: 72px;
+    color: #ffffff;
+    text-align: center;
+}
+
+.desktop-themes-icon span {
+    display: block;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 0 2px;
+    background-color: #008080;
+}
+
+.desktop-themes-icon span[class] {
+    position: relative;
+    width: 32px;
+    margin-bottom: 4px;
+    padding: 0;
+    background-color: transparent;
+}
+
+/* The same hat, in the same place, as christmas.css */
+.has-hat .ComputerIcon_32x32::after {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 3px;
+    width: 18px;
+    height: 13px;
+    background: url(/icons/christmas-hat.svg) no-repeat;
+}
+
+.desktop-themes-sample {
+    position: absolute;
+    box-sizing: border-box;
+    padding: 3px;
+    background-color: #c0c0c0;
+    box-shadow: inset -1px -1px #000000, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #ffffff;
+}
+
+.desktop-themes-sample--inactive {
+    right: 22px;
+    bottom: 42px;
+    width: 206px;
+    height: 118px;
+}
+
+.desktop-themes-sample--active {
+    right: 8px;
+    bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    width: 216px;
+    height: 124px;
+}
+
+.desktop-themes-sample--message {
+    right: 86px;
+    bottom: 8px;
+    width: 130px;
+    height: 70px;
+}
+
+.desktop-themes-sample--message p {
+    margin: 5px 5px 4px;
+}
+
+.desktop-themes-sample--message b {
+    display: block;
+    width: 52px;
+    margin: 0 auto;
+    box-shadow: inset -1px -1px #000000, inset 1px 1px #ffffff, inset -2px -2px #808080;
+    font-weight: normal;
+    line-height: 19px;
+    text-align: center;
+}
+
+.desktop-themes-sample-title {
+    display: flex;
+    align-items: center;
+    height: 18px;
+    box-sizing: border-box;
+    padding: 0 2px 0 3px;
+    background-color: #000080;
+    color: #ffffff;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.desktop-themes-sample--inactive .desktop-themes-sample-title {
+    background-color: #808080;
+    color: #c0c0c0;
+}
+
+/* The title bar's buttons: a gap before close, none between the other two */
+.desktop-themes-sample-title i {
+    width: 16px;
+    height: 14px;
+    box-shadow: inset -1px -1px #000000, inset 1px 1px #ffffff, inset -2px -2px #808080;
+    background-color: #c0c0c0;
+    color: #000000;
+    font-size: 10px;
+    font-style: normal;
+    line-height: 12px;
+    text-align: center;
+}
+
+.desktop-themes-sample-title i:first-of-type {
+    margin-left: auto;
+}
+
+.desktop-themes-sample-title i + i:last-of-type {
+    margin-left: 2px;
+}
+
+.desktop-themes-sample-menu {
+    display: flex;
+    padding: 1px 0;
+}
+
+.desktop-themes-sample-menu span {
+    padding: 1px 6px 2px;
+}
+
+.desktop-themes-sample-menu span:nth-child(2) {
+    color: #808080;
+    text-shadow: 1px 1px #ffffff;
+}
+
+.desktop-themes-sample-menu span:nth-child(3) {
+    background-color: #000080;
+    color: #ffffff;
+}
+
+.desktop-themes-sample-page {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 4px 5px;
+    background-color: #ffffff;
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #000000, inset -2px -2px #dfdfdf;
+}
+
+/* A scroll bar with nothing to scroll: two buttons and the checkered track */
+.desktop-themes-sample-scroll {
+    position: absolute;
+    inset: 2px 2px 2px auto;
+    width: 16px;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v16H0z'/%3E%3Cpath fill='%23dfdfdf' d='M0 0h15v15H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v14H1z'/%3E%3Cpath fill='%23fff' d='M1 1h13v13H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v12H2z'/%3E%3Cpath d='M7 6h1v1H7zM6 7h3v1H6zM5 8h5v1H5zM4 9h7v1H4z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h16v16H0z'/%3E%3Cpath fill='%23dfdfdf' d='M0 0h15v15H0z'/%3E%3Cpath fill='%23808080' d='M1 1h14v14H1z'/%3E%3Cpath fill='%23fff' d='M1 1h13v13H1z'/%3E%3Cpath fill='%23c0c0c0' d='M2 2h12v12H2z'/%3E%3Cpath d='M4 6h7v1H4zM5 7h5v1H5zM6 8h3v1H6zM7 9h1v1H7z'/%3E%3C/svg%3E"),
+        repeating-conic-gradient(#ffffff 0% 25%, #c0c0c0 0% 50%);
+    background-position: top, bottom, top;
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-size: 16px 16px, 16px 16px, 2px 2px;
+}
+
+/* ----- Previews and Settings ----- */
+
+/* Win95 GroupBox: an etched line the legend sits in */
+.desktop-themes-group {
+    min-width: 0;
+    margin: 0;
+    padding: 4px 9px 9px;
+    border: 1px solid #808080;
+    box-shadow: 1px 1px #ffffff, inset 1px 1px #ffffff;
+}
+
+.desktop-themes-group legend {
+    padding: 0 3px;
+    background-color: #c0c0c0;
+}
+
+.desktop-themes-previews .win95-btn {
+    width: 100%;
+}
+
+.desktop-themes-settings {
+    flex: 1 1 auto;
+}
+
+/* Three lines, so the boxes below stay where they are */
+.desktop-themes-note {
+    min-height: 42px;
+    margin: 0 0 8px;
+    line-height: 14px;
+}
+
+.desktop-themes-check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+}
+
+.desktop-themes-check input {
+    appearance: none;
+    flex: 0 0 auto;
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    background: #ffffff center / 7px 7px no-repeat;
+    box-shadow: inset 1px 1px #808080, inset -1px -1px #ffffff, inset 2px 2px #000000, inset -2px -2px #dfdfdf;
+}
+
+.desktop-themes-check input:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v3H6v1H5v1H4v1H3v1H2V6H1V5H0V2h1v1h1v1h1V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+
+.desktop-themes-check input:focus {
+    outline: none;
+}
+
+/* The dotted line goes around the words, as it did */
+.desktop-themes-check span {
+    padding: 1px 2px;
+}
+
+.desktop-themes-check input:focus-visible + span {
+    outline: 1px dotted #000000;
+}
+
+/* Greyed out: the theme has nothing to choose from */
+.desktop-themes-check input:disabled {
+    background-color: #c0c0c0;
+}
+
+.desktop-themes-check input:disabled:checked {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath fill='%23808080' d='M6 0h1v3H6v1H5v1H4v1H3v1H2V6H1V5H0V2h1v1h1v1h1V3h1V2h1V1h1z'/%3E%3C/svg%3E");
+}
+
+.desktop-themes-check input:disabled + span {
+    color: #808080;
+    text-shadow: 1px 1px #ffffff;
+}
+
+/* ----- OK, Cancel, Apply ----- */
+
+.desktop-themes-footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px;
+}
+
+.desktop-themes-caption {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+}
+
+/* ----- Touch: no screensaver to choose or preview, and no taskbar to
+   minimize to. Everything is big enough for a finger. ----- */
+
+.is-touch-device .desktop-themes .win95-minimize,
+.is-touch-device .desktop-themes-previews,
+.is-touch-device .desktop-themes-check[data-part="screensaver"] {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    .desktop-themes .win95-btn,
+    .desktop-themes-choice select {
+        height: 44px;
+    }
+
+    /* Any smaller, and iPhones zoom in on it */
+    .desktop-themes-choice select {
+        padding-right: 40px;
+        background-size: 36px 40px;
+        font-size: 16px;
+    }
+
+    .desktop-themes-check {
+        height: 44px;
+    }
+}
+
+/* ----- Phones and narrow windows: one column ----- */
+
+@media (max-width: 599px) {
+    .desktop-themes-body {
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 8px 0;
+    }
+
+    .desktop-themes-main,
+    .desktop-themes-side,
+    .desktop-themes-settings {
+        flex: 0 0 auto;
+    }
+
+    .desktop-themes-preview {
+        /* What's left of the screen after everything else */
+        height: clamp(130px, calc(100vh - 360px - 2 * var(--taskbar-height)), 220px);
+        height: clamp(130px, calc(100dvh - 360px - 2 * var(--taskbar-height)), 220px);
+    }
+
+    /* Two icons and two smaller windows, with the wallpaper between them */
+    .desktop-themes-icons {
+        left: 4px;
+        gap: 10px;
+    }
+
+    .desktop-themes-icon:nth-child(3),
+    .desktop-themes-sample--message,
+    .desktop-themes-sample-menu span:nth-child(2) {
+        display: none;
+    }
+
+    .desktop-themes-sample--inactive {
+        right: 16px;
+        bottom: 19px;
+        width: 160px;
+        height: 90px;
+    }
+
+    .desktop-themes-sample--active {
+        right: 6px;
+        /* Low enough to cover the presents, which would stick out below it */
+        bottom: 1px;
+        width: 156px;
+        height: 90px;
+    }
+
+    .desktop-themes-settings {
+        display: grid;
+        grid-template-columns: 3fr 2fr;
+    }
+
+    .desktop-themes-note {
+        grid-column: 1 / -1;
+        min-height: 0;
+        margin-bottom: 4px;
+    }
+
+    .desktop-themes-footer {
+        padding: 8px;
+    }
+
+    .desktop-themes-footer .win95-btn {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .desktop-themes-caption {
+        display: none;
+    }
+}
+
+/* High contrast themes drop the shadows the bevels are made of */
+@media (forced-colors: active) {
+    .desktop-themes-check input {
+        appearance: auto;
+    }
+
+    .desktop-themes .win95-btn {
+        border: 1px solid;
+    }
+}
+
+/* A finger needs more than Win95's 16 by 14 pixels to close the window */
+@media (pointer: coarse) {
+    #desktopThemesTitleBar .win95-close {
+        position: relative;
+    }
+
+    #desktopThemesTitleBar .win95-close::after {
+        content: "";
+        position: absolute;
+        inset: -14px -10px -14px -16px;
+    }
+}

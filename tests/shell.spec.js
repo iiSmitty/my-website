@@ -62,7 +62,7 @@ test.describe('desktop', () => {
         await expect(programs).toBeVisible();
         // The Recycle Bin is an easter egg, so it isn't listed
         await expect(programs.getByRole('menuitem')).toHaveText([
-            'Dev Community', 'Experience', 'My Computer', 'PC Health', 'Source Code', 'Spotify', 'Strava', 'Task Manager', 'Videos'
+            'Desktop Themes', 'Dev Community', 'Experience', 'My Computer', 'PC Health', 'Source Code', 'Spotify', 'Strava', 'Task Manager', 'Videos'
         ]);
 
         await programs.getByRole('menuitem', { name: 'Spotify' }).click();
@@ -101,6 +101,12 @@ test.describe('desktop', () => {
         await startButton(page).click();
         await startMenu(page).getByRole('menuitem', { name: 'Shut Down...' }).click();
         await expect(page.getByText('Are you sure you want to shut down this website?')).toBeVisible();
+
+        // No has focus, and Escape is No
+        await expect(page.getByRole('button', { name: 'No', exact: true })).toBeFocused();
+        await page.keyboard.press('Escape');
+        await expect(page.getByText('Are you sure you want to shut down this website?')).toBeHidden();
+        await expect(startButton(page)).toBeFocused();
     });
 
     test('the Start menu works from the keyboard', async ({ page }) => {
@@ -111,7 +117,7 @@ test.describe('desktop', () => {
 
         await page.keyboard.press('ArrowRight');
         const programs = page.getByRole('menu', { name: 'Programs' });
-        await expect(programs.getByRole('menuitem', { name: 'Dev Community' })).toBeFocused();
+        await expect(programs.getByRole('menuitem', { name: 'Desktop Themes' })).toBeFocused();
 
         // A letter jumps to the next program starting with it
         await page.keyboard.press('m');
@@ -128,7 +134,7 @@ test.describe('desktop', () => {
         // The underlined letter chooses an item: P opens Programs
         await page.keyboard.press('Enter');
         await page.keyboard.press('p');
-        await expect(programs.getByRole('menuitem', { name: 'Dev Community' })).toBeFocused();
+        await expect(programs.getByRole('menuitem', { name: 'Desktop Themes' })).toBeFocused();
         await page.keyboard.press('End');
         await page.keyboard.press('Enter');
         await expect(page.getByRole('dialog', { name: 'Videos' })).toBeVisible();
