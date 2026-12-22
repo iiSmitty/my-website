@@ -125,7 +125,7 @@ test.describe('desktop', () => {
             await page.keyboard.press('Alt+f');
             await page.keyboard.press('s');
             await expect(page.locator('#stravaWindow')).toBeVisible();
-            await expect(page).toHaveURL('http://localhost:3000/');
+            await expect(page).toHaveURL('/');
         });
 
         test('the status bar', async ({ page }) => {

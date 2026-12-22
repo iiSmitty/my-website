@@ -59,7 +59,7 @@ test.describe('the page', () => {
     test('Back to desktop goes to the home page', async ({ page }) => {
         await page.goto('/strava-pbs', FROM_THE_SITE);
         await page.getByRole('link', { name: 'Back to desktop' }).click();
-        await expect(page).toHaveURL('http://localhost:3000/');
+        await expect(page).toHaveURL('/');
     });
 
     test('lists every Garmin, oldest first, starting on the current one', async ({ page }) => {
@@ -207,6 +207,6 @@ test.describe('phone', () => {
         expect(Math.abs(button.x + button.width - (sheet.x + sheet.width))).toBeLessThanOrEqual(1);
 
         await back.tap();
-        await expect(page).toHaveURL('http://localhost:3000/');
+        await expect(page).toHaveURL('/');
     });
 });
