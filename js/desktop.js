@@ -12,6 +12,8 @@ const DESKTOP_PROGRAMS = [
     { name: 'My Computer', desktopIcon: 'ComputerIcon_32x32', icon: 'ComputerIcon_16x16', open: () => openMyTechWindow() },
     // My Computer's mood, and visitors cheering it up (pc-health.js)
     { name: 'PC Health', desktopIcon: 'PcHealthIcon_32x32', icon: 'PcHealthIcon_16x16', open: () => openPcHealthWindow() },
+    // Every cheer the PC has had, one block each (defrag.js)
+    { name: 'Disk Defragmenter', icon: 'DefragIcon_16x16', open: () => openDefragWindow() },
     { name: 'Source Code', desktopIcon: 'GitHubIcon_32x32', icon: 'GitHubIcon_16x16 WhiteIcon', open: () => openGitHubInstallerWindow() },
     { name: 'Spotify', desktopIcon: 'SpotifyIcon_32x32', icon: 'SpotifyIcon_16x16 WhiteIcon', open: () => openSpotifyWindow() },
     // What I'm watching (watching.js)
@@ -27,6 +29,18 @@ const DESKTOP_PROGRAMS = [
     // For Sir Michael Caine (in-memoriam.js). A file on the desktop, not a program.
     { name: 'In Memoriam.txt', desktopIcon: 'TextFileIcon_32x32', open: () => openInMemoriam(), inStartMenu: false }
 ];
+
+// The Disk Defragmenter loads the first time it's opened, and asks the mood
+// API for its stats only then
+async function openDefragWindow() {
+    const opener = document.activeElement;
+    const [, loaded] = await Promise.all([
+        loadStylesheet('css/defrag.min.css'),
+        loadScript('js/defrag.min.js'),
+        loadScript('js/drive-sound.min.js')
+    ]);
+    if (loaded) showDefragWindow(opener);
+}
 
 // Clicking anywhere but an icon or a window deselects the desktop icons
 function initializeDesktopClickHandler() {

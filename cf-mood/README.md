@@ -16,8 +16,10 @@ The contact Worker in `../cf-worker` is separate and is still deployed by hand.
 | --- | --- |
 | `GET /api/mood` | `{ lift, at, halfLifeHours, today: { pat, coffee, joke, defrag, dust }, total, last: { action, at } }` |
 | `POST /api/mood/cheer` with `{"action": "coffee", "first": true}` | The same, plus `accepted`. Over 30 a minute, `accepted` is false and nothing is counted |
-| `GET /api/mood/stats` | Anonymous totals per UTC day for the last 30 days: cheers per action, page loads that cheered (`firstCheers`), cheers that found the lift faded below 1 (`coldCheers`), requests |
+| `GET /api/mood/stats` | Anonymous totals per UTC day, for every day with a cheer, newest first: cheers per action, page loads that cheered (`firstCheers`), cheers that found the lift faded below 1 (`coldCheers`), requests |
 | `GET /api/mood/health` | `{"ok":true,"enabled":true}`, without touching the Durable Object |
+
+The Disk Defragmenter on the home page (`js/defrag.js`) draws the stats, one block per cheer. Past days are kept in memory once read, so a flood of stats requests doesn't use up the free plan's Durable Object rows read.
 
 `lift` is already faded to `at`, the server's time. The page fades it further from when the answer arrives, so the two clocks never need to agree.
 

@@ -7,7 +7,7 @@
 //
 //   GET  /api/mood          the shared mood: { lift, at, halfLifeHours, today, total, last }
 //   POST /api/mood/cheer    { "action": "coffee", "first": true } -> the same, plus accepted
-//   GET  /api/mood/stats    anonymous daily totals for the last 30 days
+//   GET  /api/mood/stats    anonymous totals for every day with a cheer
 //   GET  /api/mood/health   { ok: true }, without touching the Durable Object
 //
 // Nothing here reads, stores or logs an IP address, a header or anything else
@@ -40,8 +40,6 @@ const OBJECT_NAME = 'pc';
 // this often, so the count survives the object being evicted. A cheer saves
 // it anyway, in the row it already writes.
 const SAVE_REQUESTS_EVERY = 100;
-
-const STATS_DAYS = 30;
 
 function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
@@ -210,6 +208,10 @@ export class PcMood {
     this.bucket = null;
     this.day = null;
     this.state = null;
+    // The days before today, for stats. They never change, so they're read
+    // once a day: a flood of stats requests can't use up the free plan's
+    // Durable Object rows read, however many days there are.
+    this.pastDays = null;
 
     this.sql.exec(`CREATE TABLE IF NOT EXISTS state (
       id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -335,18 +337,25 @@ export class PcMood {
     };
   }
 
+  /** Every day with a cheer, newest first */
   stats() {
-    const rows = this.sql.exec(
-      `SELECT day, ${ACTIONS.join(', ')}, first_cheers, cold_cheers, requests FROM days ORDER BY day DESC LIMIT ?`,
-      STATS_DAYS,
-    ).toArray();
-    return rows.map((row) => ({
+    const today = this.day.key;
+    const read = (where) => this.sql.exec(
+      `SELECT day, ${ACTIONS.join(', ')}, first_cheers, cold_cheers, requests FROM days WHERE day ${where} ? ORDER BY day DESC`,
+      today,
+    ).toArray().map((row) => ({
       day: String(row.day).replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3'),
       cheers: Object.fromEntries(ACTIONS.map((action) => [action, row[action]])),
       firstCheers: row.first_cheers,
       coldCheers: row.cold_cheers,
-      // Today's count is in memory, and only saved every so often
-      requests: this.day && row.day === this.day.key ? this.day.requests : row.requests,
+      requests: row.requests,
     }));
+
+    if (!this.pastDays || this.pastDays.before !== today) {
+      this.pastDays = { before: today, days: read('<') };
+    }
+    // Today's request count is in memory, and only saved every so often
+    const current = read('=').map((day) => ({ ...day, requests: this.day.requests }));
+    return [...current, ...this.pastDays.days];
   }
 }

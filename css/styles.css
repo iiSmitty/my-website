@@ -1469,6 +1469,16 @@ body.startup {
     vertical-align: -3px;
 }
 
+/* The Disk Defragmenter (defrag.js): a drive with some blocks out of place */
+.DefragIcon_16x16 {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    background: url(/icons/defrag-16.svg) no-repeat center;
+    vertical-align: -3px;
+}
+
 /* Strava's own logo */
 .StravaIcon_32x32 {
     width: 32px;

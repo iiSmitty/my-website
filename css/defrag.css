@@ -1,0 +1,276 @@
+/* The Disk Defragmenter, Dr. Watson and Would you pass as human?
+   (js/defrag.js). Loaded with it, the first time it opens. */
+
+.defrag-window {
+    position: fixed;
+    /* Placed on open via JS (left/top in px) so the title bar can be dragged */
+    top: 8px;
+    left: 8px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+    background-color: #c0c0c0;
+    border: 2px outset #ffffff;
+    box-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+    font-size: 12px;
+}
+
+/* The map is 660px wide, plus its frame, the padding and the border */
+.defrag-window--main {
+    width: 684px;
+}
+
+.defrag-window[hidden] {
+    display: none;
+}
+
+/* Focus lands on the window when it opens; the title bar already shows it's active */
+.defrag-window:focus {
+    outline: none;
+}
+
+.defrag-window .win95-title-bar {
+    cursor: move;
+}
+
+.defrag-window .win95-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.defrag-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    padding: 8px;
+    overflow: auto;
+}
+
+.defrag-body p {
+    margin: 0;
+    line-height: 1.4;
+}
+
+.defrag-body > * {
+    flex: 0 0 auto;
+}
+
+.defrag-intro {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.defrag-intro a {
+    color: #000080;
+}
+
+/* ----- The map ----- */
+
+.defrag-frame {
+    box-sizing: content-box;
+    width: 660px;
+    height: 440px;
+    background-color: #ffffff;
+    border: 2px inset #ffffff;
+}
+
+#defragMap {
+    display: block;
+    cursor: crosshair;
+    image-rendering: pixelated;
+}
+
+#defragMap[hidden],
+.defrag-message[hidden] {
+    display: none;
+}
+
+.defrag-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    height: 100%;
+}
+
+/* A fixed height, so the window doesn't jump when the counts arrive */
+.defrag-legend {
+    display: flex;
+    justify-content: space-between;
+    min-height: 16px;
+    margin: 0;
+    padding: 0 2px;
+    list-style: none;
+    white-space: nowrap;
+}
+
+.defrag-legend li {
+    margin: 0;
+}
+
+.defrag-swatch {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border: 1px solid #000000;
+    vertical-align: -1px;
+}
+
+.defrag-bar {
+    height: 12px;
+    padding: 1px;
+    background-color: #ffffff;
+    border: 2px inset #ffffff;
+}
+
+.defrag-bar-fill {
+    width: 0;
+    height: 100%;
+    background: repeating-linear-gradient(to right, #000080 0 9px, #ffffff 9px 11px);
+}
+
+.defrag-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.defrag-sound {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+}
+
+.defrag-sound input {
+    margin: 0;
+}
+
+.defrag-window .win95-btn:focus-visible {
+    outline: 1px dotted #000000;
+    outline-offset: -5px;
+}
+
+.defrag-window .win95-btn[aria-disabled="true"] {
+    color: #808080;
+    text-shadow: 1px 1px 0 #ffffff;
+    cursor: default;
+}
+
+.defrag-window .win95-btn[aria-disabled="true"]:active {
+    border-style: outset;
+}
+
+.defrag-statusbar {
+    display: flex;
+    gap: 2px;
+    padding: 0 2px 2px;
+}
+
+.defrag-statusbar span {
+    box-sizing: border-box;
+    min-height: 20px;
+    padding: 2px 5px;
+    overflow: hidden;
+    border: 1px inset #ffffff;
+    white-space: nowrap;
+}
+
+.defrag-statusbar span:first-child {
+    flex: 1 1 auto;
+}
+
+.defrag-statusbar span:last-child {
+    flex: 0 0 200px;
+}
+
+/* For screen readers: what the status bar says once a job is done */
+.defrag-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ----- Dr. Watson ----- */
+
+.defrag-report {
+    padding: 8px;
+    background-color: #ffffff;
+    border: 2px inset #ffffff;
+    font: 12px/1.45 "Courier New", monospace;
+}
+
+.defrag-report h2 {
+    margin: 0;
+    font: inherit;
+    font-weight: bold;
+}
+
+.defrag-report-facts {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0 16px;
+    margin: 10px 0;
+}
+
+.defrag-report-facts dd {
+    margin: 0;
+}
+
+.defrag-report p + p {
+    margin-top: 8px;
+}
+
+/* ----- Would you pass as human? ----- */
+
+.defrag-picks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+}
+
+.defrag-picks .win95-btn {
+    min-width: 0;
+    padding: 4px;
+}
+
+.defrag-meter {
+    position: relative;
+    height: 18px;
+    margin-top: 4px;
+    background: linear-gradient(to right, #484848, #ffffff 50%, #1a9a1a);
+    border: 2px inset #ffffff;
+}
+
+.defrag-needle {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 50%;
+    width: 5px;
+    margin-left: -3px;
+    background-color: #000080;
+    border: 1px solid #ffffff;
+}
+
+.defrag-meter-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -4px;
+}
+
+.defrag-verdict {
+    min-height: 34px;
+}

@@ -62,7 +62,7 @@ test.describe('desktop', () => {
         await expect(programs).toBeVisible();
         // The Recycle Bin is an easter egg, so it isn't listed
         await expect(programs.getByRole('menuitem')).toHaveText([
-            'Desktop Themes', 'Dev Community', 'Experience', 'My Computer', 'PC Health', 'Source Code', 'Spotify', 'Strava', 'Task Manager', 'Videos'
+            'Desktop Themes', 'Dev Community', 'Disk Defragmenter', 'Experience', 'My Computer', 'PC Health', 'Source Code', 'Spotify', 'Strava', 'Task Manager', 'Videos'
         ]);
 
         await programs.getByRole('menuitem', { name: 'Spotify' }).click();

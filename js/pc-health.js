@@ -257,7 +257,8 @@ async function openPcHealthWindow() {
     const opener = document.activeElement;
     const [, loaded] = await Promise.all([
         loadStylesheet('css/pc-health.min.css'),
-        loadScript('js/pc-health-window.min.js')
+        loadScript('js/pc-health-window.min.js'),
+        loadScript('js/drive-sound.min.js')
     ]);
     if (!loaded || typeof showPcHealthWindow !== 'function') return;
     showPcHealthWindow(opener);

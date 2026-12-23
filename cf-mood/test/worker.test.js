@@ -227,6 +227,34 @@ test('stats lists anonymous daily totals, newest first', async (t) => {
   ]);
 });
 
+test('stats goes back to the first day, and reads past days once a day', async (t) => {
+  const { call, tick, namespace } = setup(t);
+  const stats = async () => (await (await call(get('/api/mood/stats'))).json()).days;
+  const pastReads = () => namespace.storage.statements.filter((sql) => /FROM days WHERE day < \?/.test(sql)).length;
+
+  for (let day = 0; day < 40; day++) {
+    await call(cheer({ action: 'pat' }));
+    tick(24 * HOUR);
+  }
+  const days = await stats();
+  assert.equal(days.length, 40);
+  assert.equal(days.at(-1).day, '2026-11-02');
+  assert.equal(pastReads(), 1);
+
+  // Today's cheers show at once, without reading the past again
+  await call(cheer({ action: 'coffee' }));
+  assert.deepEqual((await stats())[0].cheers, { ...NONE, coffee: 1 });
+  assert.equal(pastReads(), 1);
+
+  // Tomorrow, today is one of the past days, with all of its cheers
+  await call(cheer({ action: 'coffee' }));
+  tick(24 * HOUR);
+  const later = await stats();
+  assert.equal(later.length, 41);
+  assert.deepEqual(later[0].cheers, { ...NONE, coffee: 2 });
+  assert.equal(pastReads(), 2);
+});
+
 test('the wrong method is refused', async (t) => {
   const { call } = setup(t);
   const postToRead = await call(get('/api/mood', { method: 'POST', headers: { Origin: 'https://andresmit.co.za' }, body: '{}' }));
