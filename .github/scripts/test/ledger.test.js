@@ -84,6 +84,25 @@ test('the ledger remembers the subject, so the next one can avoid repeating it',
     assert.equal(ledger.lastSubject, '☕ Card stamped, 2/10. Noted.');
 });
 
+// --- vida ---
+
+test('a free Vida: the month so far, the total, and a quiet notice closed', () => {
+    const { ledger, message } = record('vida', {
+        ledger: null, before: { days: { '2026-11-30': 3 } }, after: { days: { '2026-11-30': 3, '2026-12-21': 1, '2026-12-23': 1 } },
+        now: at('2026-12-23T15:00:00Z'), subject: '☕ 2 free Vidas, 5 in all.', context: { quietNotice: 7 },
+    });
+    assert.equal(message, '☕ 2 free Vidas, 5 in all.\n\n2 free coffees in December so far. Normal service resumes, sir.\n\nCloses #7\n\nVida: 5 free\nEntry: 1\n');
+    assert.equal(ledger.entries, 1);
+});
+
+test('a corrected Vida count is not a coffee', () => {
+    const { message } = record('vida', {
+        ledger: null, before: { days: { '2026-12-21': 2 } }, after: { days: {} },
+        now: at('2026-12-23T15:00:00Z'), subject: 'x', context: { quietNotice: 7 },
+    });
+    assert.equal(message, 'x\n\nVida: 0 free\nEntry: 1\n');
+});
+
 // --- coffee ---
 
 test('a visit: the month count, with the ledger and card as trailers', () => {

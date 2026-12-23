@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     loadCoffeeStats();
+    loadVidaCoffees();
 });
 
 // The loyalty card gives one point per drink bought; 10 points is a free one
@@ -17,6 +18,32 @@ function getCoffeeStats() {
         });
     }
     return coffeeStatsRequest;
+}
+
+// The free Vidas (.github/scripts/vida-fetcher.js), fetched once like the stats
+let vidaCoffeesRequest = null;
+function getVidaCoffees() {
+    if (!vidaCoffeesRequest) {
+        vidaCoffeesRequest = fetch('data/vida-coffees.json').then(response => {
+            if (!response.ok) {
+                throw new Error(`Failed to load the Vida coffees: ${response.status}`);
+            }
+            return response.json();
+        });
+    }
+    return vidaCoffeesRequest;
+}
+
+/**
+ * The coffee stats, with lastVisitAt moved on if my last Vida was later, for
+ * PC Health. Either file will do; null when neither loads.
+ */
+async function getLastCoffee() {
+    const [seattle, vida] = await Promise.all([getCoffeeStats().catch(() => null), getVidaCoffees().catch(() => null)]);
+    const vidaAt = Date.parse(vida && vida.lastCoffeeAt);
+    if (!Number.isFinite(vidaAt)) return seattle;
+    const seattleAt = Date.parse(seattle && seattle.lastVisitAt);
+    return seattleAt >= vidaAt ? seattle : { ...seattle, lastVisitAt: vida.lastCoffeeAt };
 }
 
 async function loadCoffeeStats() {
@@ -77,6 +104,48 @@ function freeCoffeeText(m) {
     if (m.available === 0) return `${m.redeemed} redeemed · none in the bank`;
     if (m.redeemed === 0) return `${m.available} in the bank`;
     return `${m.redeemed} redeemed · ${m.available} in the bank`;
+}
+
+// What a free Vida saves me: a Mucho (medium) cappuccino, at the price in
+// Vida's own app on 23 December 2026
+const VIDA_PRICE_RAND = 45;
+
+/** The Monday of a day's week. Days are "2026-12-23", in South Africa. */
+function weekStart(day) {
+    const date = new Date(`${day}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+    return date.toISOString().slice(0, 10);
+}
+
+/** This week's free Vidas, all of them, and the first day; null when there are none */
+function deriveVidaMetrics(data, now) {
+    const days = Object.entries((data && data.days) || {}).filter(([, count]) => Number.isInteger(count) && count > 0);
+    if (!days.length) return null;
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+    const monday = weekStart(today);
+    const sum = entries => entries.reduce((total, [, count]) => total + count, 0);
+    return {
+        week: sum(days.filter(([day]) => day >= monday && day <= today)),
+        total: sum(days),
+        since: days.map(([day]) => day).sort()[0]
+    };
+}
+
+async function loadVidaCoffees() {
+    const box = document.getElementById('vida');
+    if (!box) return;
+    try {
+        const vida = deriveVidaMetrics(await getVidaCoffees(), Date.now());
+        if (!vida) return;
+        setText('vida-week', vida.week.toLocaleString());
+        setText('vida-total', vida.total.toLocaleString());
+        setText('vida-since', `since ${vida.since.split('-').reverse().join('/')}`);
+        setText('vida-saved', `≈R${(vida.total * VIDA_PRICE_RAND).toLocaleString()}`);
+        setText('vida-price', `at R${VIDA_PRICE_RAND} a Mucho`);
+        box.hidden = false;
+    } catch (error) {
+        console.error('Error loading the Vida coffees:', error); // the box stays hidden
+    }
 }
 
 function setText(id, text) {

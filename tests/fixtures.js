@@ -10,7 +10,10 @@ const base = require('@playwright/test');
 //
 // PC Health's API (cf-mood/) is answered as switched off, so no test can
 // ever cheer up the real PC. pc-health.spec.js routes it per test.
+// My real Vida count is left out, so a coffee I had today can't change a test.
+// coffee.spec.js and pc-health.spec.js route it per test.
 const STUBS = [
+    ['**/data/vida-coffees.json', { json: { days: {} } }],
     // A real sound of the site's own, so the audio element has something to decode
     ['https://dl.dropboxusercontent.com/**', { path: path.join(__dirname, '..', 'sounds', 'win95-complete.mp3') }],
     ['**/api/mood**', { status: 503, json: { error: 'disabled' } }]

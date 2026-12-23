@@ -28,6 +28,10 @@ const TASKMGR_PROCESSES = {
         image: 'COFFEE.EXE',
         description: 'Reads my coffee loyalty card every day, for Coffee Analytics. It has three tries a day and skips the rest once it has the day\'s numbers.'
     },
+    'update-vida.yml': {
+        image: 'VIDA.EXE',
+        description: 'Every afternoon, counts the free Vida coffees I\'ve marked as scanned in my voucher app, for Coffee Analytics.'
+    },
     'update-watching.yml': {
         image: 'WATCHING.EXE',
         description: 'Every day, and whenever its code changes, reads what I\'m watching on Trakt, for the Videos folder.'

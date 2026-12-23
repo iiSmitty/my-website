@@ -59,7 +59,7 @@ test.describe('desktop', () => {
 
         const out = general.getByRole('group', { name: 'Out' });
         await expect(out).toContainText('Cappuccino with wings');
-        await expect(out).toContainText('Seattle, Bootlegger, Woolworths, Platō');
+        await expect(out).toContainText('Seattle, Vida e Caffè, Bootlegger, Woolworths, Platō');
         await expect(out).toContainText('With wings: South African for takeaway.');
 
         await expect(general.getByRole('list', { name: 'Favourites:' }).getByRole('listitem')).toHaveText([

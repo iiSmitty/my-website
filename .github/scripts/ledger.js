@@ -2,10 +2,10 @@
  * Alfred's ledger: what he remembers between commits, and the commit body he
  * writes from it.
  *
- * Each data workflow (coffee, watching, sponsors, spotify, strava) commits as Alfred
+ * Each data workflow (coffee, vida, watching, sponsors, spotify, strava) commits as Alfred
  * with a one-line subject. This adds a memory. Before committing, the workflow runs
  *
- *     node .github/scripts/ledger.js <coffee|watching|sponsors|spotify|strava> "<subject>"
+ *     node .github/scripts/ledger.js <coffee|vida|watching|sponsors|spotify|strava> "<subject>"
  *
  * which compares the data file at HEAD with the freshly fetched one, updates
  * data/ledger/<source>.json, and prints the full commit message: the subject,
@@ -25,11 +25,13 @@
 const { execSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const { withLastCoffee } = require('./last-coffee.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const LEDGER_DIR = path.join(ROOT, 'data', 'ledger');
 const SOURCES = {
     coffee: 'data/coffee-stats.json',
+    vida: 'data/vida-coffees.json',
     watching: 'data/watching.json',
     sponsors: 'data/sponsors.json',
     spotify: 'data/spotify-data.json',
@@ -171,6 +173,24 @@ function recordCoffee(ledger, before, after, now) {
     if (ledgerLine) trailers.push(['Ledger', ledgerLine]);
     if (isCount(after && after.currentBalance)) trailers.push(['Card', `${after.currentBalance}/10`]);
     return { remarks, trailers, resumed: visits > 0 };
+}
+
+// --- vida ---
+
+/** The free Vidas my voucher app counted (vida-fetcher.js), per day */
+function recordVida(ledger, before, after) {
+    const sum = days => Object.values(days).reduce((total, count) => total + (isCount(count) ? count : 0), 0);
+    const oldDays = (before && before.days) || {};
+    const newDays = (after && after.days) || {};
+    const added = sum(newDays) - sum(oldDays);
+
+    const remarks = [];
+    if (added > 0) {
+        const month = Object.keys(newDays).sort().at(-1).slice(0, 7);
+        const thisMonth = sum(Object.fromEntries(Object.entries(newDays).filter(([day]) => day.startsWith(month))));
+        remarks.push(`${plural(thisMonth, 'free coffee')} in ${monthName(month)} so far.`);
+    }
+    return { remarks, trailers: [['Vida', `${sum(newDays)} free`]], resumed: added > 0 };
 }
 
 // --- watching ---
@@ -387,7 +407,7 @@ function recordStrava(ledger, before, after, now) {
 
 // --- the entry ---
 
-const RECORDERS = { coffee: recordCoffee, watching: recordWatching, sponsors: recordSponsors, spotify: recordSpotify, strava: recordStrava };
+const RECORDERS = { coffee: recordCoffee, vida: recordVida, watching: recordWatching, sponsors: recordSponsors, spotify: recordSpotify, strava: recordStrava };
 
 /**
  * One entry in the ledger: the updated ledger and the full commit message.
@@ -464,7 +484,7 @@ function main(source, subject) {
         subject,
         context: {
             entriesElsewhere,
-            coffee: readJson(path.join(ROOT, SOURCES.coffee)),
+            coffee: withLastCoffee(readJson(path.join(ROOT, SOURCES.coffee)), readJson(path.join(ROOT, SOURCES.vida))),
             quietNotice: Number(process.env.QUIET_NOTICE) || null, // from quiet-week.js open-notice
         },
     });

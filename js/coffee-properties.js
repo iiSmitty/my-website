@@ -79,7 +79,7 @@ function buildCoffeeProperties() {
                             <dt>Order:</dt>
                             <dd>Cappuccino with wings<span class="coffee-props-footnote" aria-hidden="true">*</span></dd>
                             <dt>At:</dt>
-                            <dd>Seattle, Bootlegger, Woolworths, Plat&#333;</dd>
+                            <dd>Seattle, Vida e Caff&egrave;, Bootlegger, Woolworths, Plat&#333;</dd>
                         </dl>
                         <p class="coffee-props-note">*With wings: South African for takeaway.</p>
                     </fieldset>

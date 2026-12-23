@@ -47,6 +47,7 @@ test('a subject is the fact, then the remark, on one line', () => {
 // including the details Trakt sometimes leaves out (runtime, episode counts)
 const POOLS = {
     coffee: require('../generate-commit-message.js').REMARKS,
+    vida: require('../vida-fetcher.js').REMARKS,
     watching: require('../watching-fetcher.js').REMARKS,
     spotify: require('../spotify-data-fetcher.js').REMARKS
 };

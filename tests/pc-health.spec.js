@@ -779,6 +779,17 @@ test.describe('animation', () => {
         await expect(page.locator('#pcHealthRowText')).toHaveText('Tired, 25%');
     });
 
+    test('a free Vida this week keeps it from being a quiet one', async ({ page }) => {
+        // Seattle was eight days ago, but there was a Vida yesterday: 40 + 15
+        await setup(page, { coffee: { lastVisitAt: new Date(NOW - 8 * DAY).toISOString() } });
+        const lastCoffeeAt = new Date(NOW - DAY).toISOString();
+        await page.route('**/data/vida-coffees.json', route => route.fulfill({ json: { days: { [lastCoffeeAt.slice(0, 10)]: 1 }, lastCoffeeAt } }));
+        await boot(page);
+        await openFromRow(page);
+        await expect(page.locator('#pcHealthPercent')).toHaveText('55%');
+        await expect(page.locator('#pcHealthLife')).toContainText('André last had a coffee yesterday.');
+    });
+
     test('a series finished this week counts as the latest episode', async ({ page }) => {
         // No coffee in eight days and House ten days ago, but the last
         // episode of a series two days ago, which moved it to previous

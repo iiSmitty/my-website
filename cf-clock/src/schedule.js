@@ -20,6 +20,8 @@ export const SCHEDULE = [
   // 10:00 SAST, then 14:00 and 18:00 as backups. `scheduled` makes the
   // backups skip once the day's stats are in, as a manual run never does.
   { workflow: 'update-coffee-stats.yml', hours: [8, 12, 16], inputs: { scheduled: 'true' } },
+  // 17:00 SAST, before the quiet-week check
+  { workflow: 'update-vida.yml', hours: [15] },
   // 19:00 SAST, after the day's coffee runs
   { workflow: 'quiet-week.yml', hours: [17] },
 ];

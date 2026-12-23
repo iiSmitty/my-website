@@ -53,7 +53,8 @@ function pcHealthRowFaceSvg(face) {
         `${PC_HEALTH_ROW_BODY}<g fill="#fff">${pixels}</g></svg>`;
 }
 
-// The coffee stats, once coffee-simple.js has them
+// The coffee stats, once coffee-simple.js has them. lastVisitAt is my last
+// coffee, Seattle or Vida.
 let pcHealthCoffee = null;
 
 // A cheer at night wakes the PC for this long
@@ -275,8 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Nodding off (or waking up) as the hours pass, while the page is open
     setInterval(renderPcHealthRow, 60 * 1000);
 
-    if (typeof getCoffeeStats === 'function') {
-        getCoffeeStats()
+    if (typeof getLastCoffee === 'function') {
+        getLastCoffee()
             .then(data => {
                 pcHealthCoffee = data;
                 renderPcHealthRow();

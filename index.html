@@ -546,6 +546,29 @@
                             </div>
                         </div>
 
+                        <!-- The free coffees my bank gives me at Vida, counted by my
+                             voucher app. Hidden until there's one to show. -->
+                        <fieldset class="coffee-loyalty-group" id="vida" hidden>
+                            <legend>Vida e Caffè, on the bank</legend>
+                            <div class="coffee-metrics-grid">
+                                <div class="coffee-metric-item">
+                                    <div class="coffee-metric-label">This Week</div>
+                                    <div class="coffee-metric-value" id="vida-week">—</div>
+                                    <div class="coffee-metric-sub">of 3 free a week</div>
+                                </div>
+                                <div class="coffee-metric-item">
+                                    <div class="coffee-metric-label">Free Coffees</div>
+                                    <div class="coffee-metric-value" id="vida-total">—</div>
+                                    <div class="coffee-metric-sub" id="vida-since"></div>
+                                </div>
+                                <div class="coffee-metric-item">
+                                    <div class="coffee-metric-label">Saved</div>
+                                    <div class="coffee-metric-value" id="vida-saved">—</div>
+                                    <div class="coffee-metric-sub" id="vida-price"></div>
+                                </div>
+                            </div>
+                        </fieldset>
+
                         <!-- Coffees my GitHub sponsors have bought me (sponsors.js).
                              Hidden until data/sponsors.json loads, so a failed
                              load leaves no empty box. -->

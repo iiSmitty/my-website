@@ -5,7 +5,8 @@
  * the issue when that commit lands on main.
  *
  * The rule is the site's own (js/pc-health.js): a week is quiet when both the
- * last coffee (coffee-stats.json lastVisitAt) and the last thing watched
+ * last coffee (coffee-stats.json lastVisitAt, or vida-coffees.json
+ * lastCoffeeAt if that's later) and the last thing watched
  * (watching.json, the newest of inProgress[].lastWatchedAt,
  * previous.finishedAt and movies[].watchedAt) are known and more than seven
  * days old. That is the week that makes the PC Tired, and the one his profile
@@ -31,6 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const { github, BUTLER } = require('./github-api.js');
+const { withLastCoffee } = require('./last-coffee.js');
 
 const ROOT = path.join(__dirname, '..', '..');
 const TIME_ZONE = 'Africa/Johannesburg';
@@ -123,7 +125,8 @@ function listIssues(repo, token) {
 }
 
 async function check({ repo, readToken, butlerToken, dryRun }) {
-    const spell = quietSpell(readJson('data/coffee-stats.json'), readJson('data/watching.json'), Date.now());
+    const coffee = withLastCoffee(readJson('data/coffee-stats.json'), readJson('data/vida-coffees.json'));
+    const spell = quietSpell(coffee, readJson('data/watching.json'), Date.now());
     const decision = decide(spell, await listIssues(repo, readToken));
 
     if (decision.action === 'none') return console.log(spell ? 'A quiet week, already noted' : 'Not a quiet week');
