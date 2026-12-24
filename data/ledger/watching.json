@@ -1,9 +1,9 @@
 {
-  "entries": 21,
+  "entries": 22,
   "episodesByMonth": {
     "2026-10": 31,
     "2026-11": 33,
-    "2026-12": 2
+    "2026-12": 5
   },
   "seriesFinished": 1,
   "shows": {
@@ -13,6 +13,12 @@
       "firstSeenAt": "2026-10-02T13:52:23.000Z",
       "firstWatched": 31
     },
+    "74587": {
+      "title": "Fat Dog Mendoza",
+      "watched": 3,
+      "firstSeenAt": "2026-12-24T02:00:43.135Z",
+      "firstWatched": 3
+    },
     "170081": {
       "title": "The Terminal List",
       "watched": 9,
@@ -20,6 +26,6 @@
       "firstWatched": 9
     }
   },
-  "lastSubject": "🎬 Love Actually watched. I trust the popcorn held up, sir.",
-  "lastEntryAt": "2026-12-23T02:00:27.865Z"
+  "lastSubject": "📼 Now showing: Fat Dog Mendoza. 26 episodes so far, sir. I shall clear the diary.",
+  "lastEntryAt": "2026-12-24T02:00:43.135Z"
 }
